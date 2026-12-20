@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "calibrate": "tsx --env-file-if-exists=.env scripts/calibrate.ts"
+    "calibrate": "tsx --env-file-if-exists=.env scripts/calibrate.ts",
+    "deploy": "sh scripts/deploy.sh"
   },
   "dependencies": {
     "react": "^19.3.1",

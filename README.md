@@ -14,6 +14,7 @@ npm run dev      # local dev server
 npm test         # scoring model and question bank tests
 npm run build    # type-check and production build
 npm run calibrate -- --dry-run --file answers.json   # report on real answers (see FRONTIER.md)
+npm run deploy       # test, build and publish dist/ to the GitHub Pages repo
 ```
 
 ## How it is put together
