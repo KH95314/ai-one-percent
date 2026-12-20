@@ -1,0 +1,356 @@
+@import "tailwindcss";
+
+/* ── Design tokens ──────────────────────────────────────────────────
+   Palette "plum-black and pink" and the Instrument Sans + DM Mono pairing.
+   The interface stays neutral; pink is the one accent: the main action,
+   focus, and whatever on screen is about you. */
+@theme {
+  --color-bg: #0d060b;
+  --color-surface: #1b0e17;
+  --color-raise: #26151f;
+  --color-ink: #ffffff;
+  --color-soft: #d6ced3;
+  --color-muted: #9a8f97;
+  --color-line: rgb(255 255 255 / 0.13);
+  --color-accent: #ff488b;
+  --color-accent-ink: #0d060b;
+  --font-sans: "Instrument Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-mono: "DM Mono", "Noto Sans TC", ui-monospace, Menlo, monospace;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+/* Focus: a full ring in the action colour, drawn at once. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ── Layout ─────────────────────────────────────────────────────── */
+.wrap {
+  --gut: 24px;
+  width: min(1280px, 100% - 2 * var(--gut));
+  margin-inline: auto;
+}
+@media (min-width: 640px) {
+  .wrap {
+    --gut: 48px;
+  }
+}
+@media (min-width: 1100px) {
+  .wrap {
+    --gut: 80px;
+  }
+}
+
+/* The page shell: a fixed nav, a main of screens, a closing footer. */
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  height: 72px;
+  background: rgb(13 6 11 / 0.82);
+  backdrop-filter: blur(14px);
+}
+.flow {
+  padding-top: 72px;
+}
+/* A screen: exactly one or two viewports tall, its heading at the top line. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: calc(var(--h, 1) * 100svh);
+  padding-top: 120px;
+  padding-bottom: 72px;
+}
+@media (max-width: 639px) {
+  .nav {
+    height: 56px;
+  }
+  .flow {
+    padding-top: 56px;
+  }
+  .screen {
+    height: auto;
+    min-height: 100lvh;
+    padding-top: 96px;
+    padding-bottom: 48px;
+  }
+}
+@media (min-width: 640px) and (max-height: 760px) {
+  .screen {
+    height: auto;
+    min-height: 100svh;
+  }
+}
+
+/* ── Type ───────────────────────────────────────────────────────── */
+.display {
+  font-weight: 500;
+  font-stretch: 96%;
+  letter-spacing: -0.036em;
+  line-height: 1.04;
+}
+:lang(zh-Hant) .display {
+  letter-spacing: -0.01em;
+  line-height: 1.16;
+}
+
+.h2 {
+  font-size: clamp(1.625rem, 1.1rem + 1.6vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.028em;
+  line-height: 1.16;
+  text-wrap: balance;
+}
+:lang(zh-Hant) .h2 {
+  letter-spacing: -0.005em;
+  line-height: 1.3;
+}
+
+.label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+.figure {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+
+/* ── Card ───────────────────────────────────────────────────────── */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+}
+
+/* ── Buttons: one filled primary, one secondary ─────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0 24px;
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: transform 150ms var(--ease-ui), background-color 150ms var(--ease-ui), border-color 150ms var(--ease-ui);
+}
+.btn-lg {
+  min-height: 52px;
+  padding: 0 28px;
+  font-size: 1.0625rem;
+}
+.btn-primary {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+.btn-secondary {
+  border: 1px solid rgb(255 255 255 / 0.24);
+  color: var(--color-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-accent) 86%, white);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.07);
+    border-color: rgb(255 255 255 / 0.45);
+  }
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: 90ms;
+}
+.btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+/* ── Pill, keycap, bar ──────────────────────────────────────────── */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 5px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-soft);
+}
+.pill[data-tone="accent"] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--color-soft);
+}
+
+.bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-line);
+  overflow: hidden;
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-ink);
+}
+.bar[data-tone="accent"] > span {
+  background: var(--color-accent);
+}
+
+/* ── Answer option ──────────────────────────────────────────────── */
+.option {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 18px;
+  text-align: left;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  transition: background-color 150ms var(--ease-ui), border-color 150ms var(--ease-ui), transform 90ms var(--ease-ui);
+}
+.option .key {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--color-soft);
+  transition: background-color 150ms var(--ease-ui), border-color 150ms var(--ease-ui), color 150ms var(--ease-ui);
+}
+@media (hover: hover) and (pointer: fine) {
+  .option:hover {
+    background: var(--color-surface);
+    border-color: rgb(255 255 255 / 0.3);
+  }
+}
+.option:active {
+  transform: scale(0.992);
+}
+.option[aria-checked="true"] {
+  background: var(--color-raise);
+  border-color: var(--color-ink);
+}
+.option[aria-checked="true"] .key {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-bg);
+}
+
+/* ── Links ──────────────────────────────────────────────────────── */
+.link {
+  color: var(--color-soft);
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color 150ms var(--ease-ui), text-decoration-color 150ms var(--ease-ui);
+}
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--color-ink);
+    text-decoration-color: var(--color-ink);
+  }
+}
+
+/* ── Motion ─────────────────────────────────────────────────────────
+   One entrance per screen: the opening block settles once on load.
+   Nothing else moves by itself, and answering by keyboard never animates. */
+[data-enter] > * {
+  animation: enter 600ms var(--ease-enter) both;
+}
+[data-enter] > :nth-child(2) {
+  animation-delay: 60ms;
+}
+[data-enter] > :nth-child(3) {
+  animation-delay: 110ms;
+}
+[data-enter] > :nth-child(4) {
+  animation-delay: 150ms;
+}
+[data-enter] > :nth-child(n + 5) {
+  animation-delay: 180ms;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-enter] > * {
+    animation: fade 200ms ease both;
+    animation-delay: 0ms;
+  }
+  .btn,
+  .option {
+    transition-property: background-color, border-color;
+  }
+  .btn:hover:not(:disabled),
+  .btn:active:not(:disabled),
+  .option:active {
+    transform: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

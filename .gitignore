@@ -1,0 +1,10 @@
+node_modules
+dist
+.remember
+*.log
+.taste-skill
+.env
+.env.*
+!.env.example
+# raw answer exports for calibration
+answers*.json
