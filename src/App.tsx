@@ -3,7 +3,7 @@ import { DesignSystem } from './components/DesignSystem'
 import { Intro } from './components/Intro'
 import { Quiz } from './components/Quiz'
 import { Result } from './components/Result'
-import { BENCH } from './lib/bench'
+import { BENCH, REPO_URL } from './lib/bench'
 import { UI, headlineOneLine } from './lib/copy'
 import { ITEMS, type Lang, type Level } from './lib/questions'
 import { decodeAnswers, encodeAnswers, fromEarlier } from './lib/scoring'
@@ -171,10 +171,17 @@ export default function App() {
       {(ds || phase !== 'intro') && (
         <footer className="wrap">
           <div className="border-line text-muted flex min-h-16 items-center justify-between gap-4 border-t text-sm">
-            <span>{UI.title[lang]}</span>
-            <button type="button" onClick={toggleDs} className="link min-h-11">
-              {ds ? UI.backHome[lang] : UI.designSystem[lang]}
-            </button>
+            <span>
+              {UI.title[lang]} <span className="font-mono text-[0.8125rem]">{BENCH.version}</span>
+            </span>
+            <span className="flex items-center gap-6">
+              <a href={REPO_URL} target="_blank" rel="noreferrer" className="link inline-flex min-h-11 items-center">
+                {UI.source[lang]}
+              </a>
+              <button type="button" onClick={toggleDs} className="link min-h-11">
+                {ds ? UI.backHome[lang] : UI.designSystem[lang]}
+              </button>
+            </span>
           </div>
         </footer>
       )}

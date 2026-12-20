@@ -136,7 +136,7 @@ export function Quiz({ lang, answers, onAnswer, onDone }: Props) {
           </nav>
           <div className="border-line mt-7 border-t pt-6">
             <div className="flex flex-wrap items-center gap-1.5">
-              {['1', '2', '3', '4', '5', 'Enter', '←'].map((k) => (
+              {['1–5', 'A–E', 'Enter', '←'].map((k) => (
                 <kbd key={k} className="keycap">{k}</kbd>
               ))}
             </div>

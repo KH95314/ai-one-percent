@@ -7,6 +7,9 @@
  * The review procedure is in FRONTIER.md at the repo root.
  */
 
+/** Where the source lives; linked from the page footer. */
+export const REPO_URL = 'https://github.com/KH95314/ai-percentile'
+
 export const BENCH = {
   /** YYYY.MM. Bump on every review that changes FRONTIER, an option, or the scoring. */
   version: '2026.12',

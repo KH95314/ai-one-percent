@@ -162,7 +162,7 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
       {/* Dimensions */}
       <section className="wrap pt-24 lg:pt-32">
         <h2 className="h2">{UI.dimsTitle[lang]}</h2>
-        <div className="mt-10 grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="mt-10 grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
           <Card className="p-6 sm:p-8 lg:col-span-5">
             <Radar lang={lang} dims={result.dims} weakest={spread ? result.weakest : undefined} />
           </Card>

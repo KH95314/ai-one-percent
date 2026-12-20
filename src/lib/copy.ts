@@ -140,6 +140,7 @@ export const UI = {
   dimensions: { zh: '維度', en: 'dimensions' },
   viewResult: { zh: '看我的成績單', en: 'See my report' },
   designSystem: { zh: '設計系統', en: 'Design system' },
+  source: { zh: '原始碼（MIT）', en: 'Source (MIT)' },
   backHome: { zh: '回首頁', en: 'Back to start' },
   lang: { zh: 'English', en: '中文' },
   langLabel: { zh: 'Switch to English', en: '切換為繁體中文' },

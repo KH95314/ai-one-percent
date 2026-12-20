@@ -4,6 +4,9 @@ import { DIMS, type DimId, type Lang } from '../lib/questions'
 const SIZE = 340
 const C = SIZE / 2
 const R = 112
+/** Room either side for the longest label ("Workflow"), and no dead band under the lowest one. */
+const PAD = 44
+const HEIGHT = 312
 
 function point(i: number, r: number): [number, number] {
   const a = ((-90 + i * 72) * Math.PI) / 180
@@ -17,7 +20,7 @@ export function Radar({ lang, dims, weakest }: { lang: Lang; dims: Record<DimId,
   const shape = DIMS.map((d, i) => point(i, reach(d)).map((n) => n.toFixed(1)).join(',')).join(' ')
   const summary = DIMS.map((d) => `${DIM_SHORT[d][lang]} ${Math.round(dims[d])}`).join(', ')
   return (
-    <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={summary} className="mx-auto block w-full max-w-[380px]">
+    <svg viewBox={`${-PAD} 0 ${SIZE + 2 * PAD} ${HEIGHT}`} role="img" aria-label={summary} className="mx-auto block w-full max-w-[460px]">
       {[1, 0.75, 0.5, 0.25].map((f) => (
         <polygon key={f} points={ring(R * f)} fill="none" stroke="#fff" strokeOpacity={f === 1 ? 0.3 : 0.12} />
       ))}

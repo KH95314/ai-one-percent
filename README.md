@@ -1,12 +1,33 @@
-# AI Percentile
+# AI Percentile Benchmark
 
-A 22-question benchmark (17 behaviour questions, then 5 knowledge questions with one right answer) that estimates where you stand in the AI era
-(99% linear, 1% exponential, 0.0001% frontier). The framing draws on Elad Gil's
-essay "AI 10X acceleration in 2027"; the test itself is independent.
+**Take it: https://kh95314.github.io/ai-percentile/** (繁體中文 by default, English one click away)
 
-Traditional Chinese by default, English one click away.
+A 22-question self-assessment that estimates where you stand in the AI era: the 99% whose
+output still grows linearly, the 1% whose output compounds, or the 0.0001% at the frontier.
+17 questions ask what you actually did last week; 5 knowledge questions with one right
+answer check the claims. It takes about six minutes, needs no account, and runs entirely in
+the browser.
 
-## Run
+![The result page: a percentile, a tier and five dimension scores](docs/result.png)
+
+## What to know before you trust the number
+
+- **The percentile is a model estimate, not survey data.** The curve that turns a score into
+  "top X%" is hand-set until enough real answers are collected to calibrate it. The page says
+  so wherever the number appears.
+- **Answers are self-reported.** The knowledge check and the contradiction checks catch some
+  overclaiming, not all of it.
+- **The frontier moves.** Questions are written against a dated edition (`2026.12` today) and
+  the page warns when an edition is overdue for review. See [FRONTIER.md](FRONTIER.md).
+- **Your answers stay in your browser** in this deployment. Anonymous answer collection for
+  calibration exists in the code, is off unless a Supabase project is configured, and has an
+  opt-out shown before anything is sent.
+- The framing (99% / 1% / 0.0001%) draws on Elad Gil's essay "AI 10X acceleration in 2027".
+  This project is independent and not affiliated with him.
+
+## Run it locally
+
+Needs Node 22 or later.
 
 ```bash
 npm install
@@ -14,8 +35,17 @@ npm run dev      # local dev server
 npm test         # scoring model and question bank tests
 npm run build    # type-check and production build
 npm run calibrate -- --dry-run --file answers.json   # report on real answers (see FRONTIER.md)
-npm run deploy       # test, build and publish dist/ to the GitHub Pages repo
 ```
+
+Pushing to `main` runs the tests and publishes the site to GitHub Pages
+(`.github/workflows/pages.yml`). To host your own copy, fork the repository and set
+**Settings → Pages → Source** to **GitHub Actions**.
+
+## Contributing
+
+Better questions, sharper answer options, translations and frontier updates are all welcome.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how a question is graded and what a change needs
+to pass review.
 
 ## How it is put together
 
@@ -53,3 +83,7 @@ Open `/?ds=1`, or use the footer link, for the living design-system reference.
 ## Staying current
 
 The frontier moves, so the test has editions. `FRONTIER.md` has the quarterly review, the calibration steps and a prompt for a scheduled agent that drafts each review as a pull request.
+
+## License
+
+[MIT](LICENSE)

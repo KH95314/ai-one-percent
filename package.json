@@ -8,8 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "calibrate": "tsx --env-file-if-exists=.env scripts/calibrate.ts",
-    "deploy": "sh scripts/deploy.sh"
+    "calibrate": "tsx --env-file-if-exists=.env scripts/calibrate.ts"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -25,5 +24,12 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
+  },
+  "license": "MIT",
+  "description": "A 22-question benchmark that estimates where you stand in the AI era.",
+  "homepage": "https://kh95314.github.io/ai-percentile/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KH95314/ai-percentile.git"
   }
 }
