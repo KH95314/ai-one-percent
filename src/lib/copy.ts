@@ -1,4 +1,4 @@
-import { FRONTIER, usd } from './bench'
+import { FRONTIER } from './bench'
 import { KNOWLEDGE, QUESTIONS, type DimId, type L, type Lang } from './questions'
 
 const NQ = QUESTIONS.length
@@ -22,7 +22,7 @@ export const UI = {
   rules: [
     { zh: '依照過去 30 天的實際情況作答，不是你打算怎麼做。', en: 'Answer for the last 30 days as they were, not as you plan to work.' },
     { zh: '選項順序是打亂的，最長的不一定最好。', en: 'Options are shuffled. The longest one is not always the best.' },
-    { zh: '互相矛盾的答案會被扣分，例如同時跑很多 agent 卻幾乎沒有花費。', en: 'Answers that contradict each other cost points, such as many agents on almost no spend.' },
+    { zh: '互相矛盾的答案不會被採計，例如同時跑很多 agent 卻沒有任何花費。', en: 'Answers that contradict each other are not credited, such as many agents on no spend at all.' },
     { zh: `最後 ${NK} 題是知識題，有標準答案。不會就選「我不確定」，它的得分等於亂猜的平均。`, en: `The last ${NK} questions have one right answer. If you don’t know, pick “I’m not sure”: it scores what a blind guess earns on average.` },
   ],
   measures: { zh: '五個測量維度', en: 'Five things measured' },
@@ -62,15 +62,15 @@ export const UI = {
   top: { zh: '前', en: 'Top' },
   estimate: { zh: '估計落點', en: 'Estimated rank' },
   composite: { zh: '綜合分數', en: 'Composite score' },
-  timeTitle: { zh: '時間位移', en: 'Time displacement' },
+  timeTitle: { zh: '時間位移（示意）', en: 'Time displacement (illustrative)' },
   timeBehind: {
-    zh: '你活在 {y} 年第 {q} 季的 AI 世界，落後今天 {m} 個月。',
-    en: 'You are living in the AI world of Q{q} {y}, {m} months behind today.',
+    zh: '你的工作方式，大約是領先使用者在 {y} 年第 {q} 季的做法，相差 {m} 個月。',
+    en: 'You work roughly the way leading users did in Q{q} {y}, {m} months back.',
   },
-  timeNow: { zh: '你活在今天的 AI 世界，與主流前緣同步。', en: 'You are living in today’s AI world, level with the leading edge.' },
+  timeNow: { zh: '你的工作方式和現在的領先做法同步。', en: 'You work the way leading users do today.' },
   timeAhead: {
-    zh: '你活在 {y} 年第 {q} 季。多數人要 {m} 個月後才會這樣工作。',
-    en: 'You are living in Q{q} {y}. Most people will work this way {m} months from now.',
+    zh: '你的工作方式比現在的領先做法早了大約 {m} 個月。',
+    en: 'You work about {m} months ahead of today’s leading practice.',
   },
   months: { zh: '{m} 個月', en: '{m} mo' },
   curveTitle: { zh: '你在曲線上的位置', en: 'Where you sit on the curve' },
@@ -80,10 +80,11 @@ export const UI = {
   dimsTitle: { zh: '五維分數', en: 'Scores by dimension' },
   weakest: { zh: '最弱', en: 'Weakest' },
   strongest: { zh: '最強', en: 'Strongest' },
-  whyTitle: { zh: '為什麼你卡在這一層', en: 'Why you are stuck at this level' },
+  whyTitle: { zh: '這一層代表什麼', en: 'What this level means' },
   flagsTitle: { zh: '閱卷註記', en: 'Marker’s notes' },
   planTitle: { zh: '30 天升級清單', en: 'Your 30-day plan' },
   planFor: { zh: '針對你最弱的維度：{d}', en: 'Aimed at your weakest dimension: {d}' },
+  planTie: { zh: '五個維度分數相同，先從這裡開始：{d}', en: 'All five dimensions score the same, so start here: {d}' },
   week: { zh: '第 {n} 週', en: 'Week {n}' },
   shareTitle: { zh: '分享成績單', en: 'Share your report' },
   copyText: { zh: '複製分享文案', en: 'Copy share text' },
@@ -97,8 +98,8 @@ export const UI = {
   retake: { zh: '重新作答', en: 'Retake the test' },
   methodTitle: { zh: '這個數字是怎麼算的', en: 'How this number is calculated' },
   method: {
-    zh: `前 ${NQ} 題依行為成熟度計 0 到 100 分，各維度取平均。行為分數 = 加權平均的 75%（工作流與 Evals 各佔 25%、產出 20%、認知與槓桿各 15%）加上最弱維度的 25%。後 ${NK} 題知識題答對 100 分、答錯 0 分，選「我不確定」25 分，等於四選一亂猜的平均。綜合分數 = 行為分數的 85% 加知識分數的 15%，再扣除矛盾作答的分數。百分位由綜合分數在對數刻度上換算，對照母體是全球知識工作者。要進前 1%，必須把整件工作交給 agent（並行 ${FRONTIER.fleet} 個以上，或最重要的週期性工作由 agent 從頭做到尾），而且動工前就寫好驗收標準；沒有早期存取的人，落點不會低於前 0.002%。`,
-    en: `The first ${NQ} answers score 0 to 100 for behavioural maturity, averaged per dimension. Behaviour score = 75% of the weighted average (workflow and evals 25% each, output 20%, frontier and leverage 15% each) plus 25% of your weakest dimension. The ${NK} knowledge questions score 100 when right and 0 when wrong; “I’m not sure” scores 25, the average of a blind guess among four. Composite = 85% of the behaviour score plus 15% of the knowledge score, minus points for contradictory answers. The percentile is converted from the composite on a log scale against knowledge workers worldwide. Entering the top 1% takes whole pieces of work handed to agents (${FRONTIER.fleet} or more in parallel, or your main recurring work delivered end to end by an agent) and acceptance criteria written before work starts. Without early access a result cannot go below the top 0.002%.`,
+    zh: `前 ${NQ} 題依行為成熟度計 0 到 100 分，各維度取平均。行為分數 = 加權平均的 75%（工作流與驗證各佔 25%、產出 20%、認知與槓桿各 15%）加上最弱維度的 25%。後 ${NK} 題知識題答對 100 分、答錯 0 分，選「我不確定」25 分，等於四選一亂猜的平均。綜合分數 = 行為分數的 85% 加知識分數的 15%。互相矛盾的回答不採計；回報的做法遠超過知識題表現時，最多再扣 5 分。百分位由綜合分數在對數刻度上換算，對照母體是全球知識工作者。要進前 1%，必須把整件工作交給 agent（並行 ${FRONTIER.fleet} 個以上，或最重要的週期性工作由 agent 從頭做到尾）、動工前就寫好驗收標準，而且實際交付量至少是過去的 2 倍；沒有早期存取的人，落點不會低於前 0.002%。`,
+    en: `The first ${NQ} answers score 0 to 100 for behavioural maturity, averaged per dimension. Behaviour score = 75% of the weighted average (workflow and checks 25% each, output 20%, frontier and leverage 15% each) plus 25% of your weakest dimension. The ${NK} knowledge questions score 100 when right and 0 when wrong; “I’m not sure” scores 25, the average of a blind guess among four. Composite = 85% of the behaviour score plus 15% of the knowledge score. Answers that contradict each other are not credited, and up to 5 points come off when reported practice runs far ahead of the knowledge check. The percentile is converted from the composite on a log scale against knowledge workers worldwide. Entering the top 1% takes whole pieces of work handed to agents (${FRONTIER.fleet} or more in parallel, or your main recurring work delivered end to end by an agent) acceptance criteria written before work starts, and at least double the output you used to ship. Without early access a result cannot go below the top 0.002%.`,
   },
   edition: { zh: '題庫 {v} 版，前沿數值檢查於 {d}', en: 'Edition {v}, frontier values checked on {d}' },
   sourceModel: {
@@ -155,7 +156,7 @@ export const DIM_NAME: Record<DimId, L> = {
   frontier: { zh: '認知前沿度', en: 'Frontier awareness' },
   workflow: { zh: '工作流與並行度', en: 'Workflow and parallelism' },
   leverage: { zh: '槓桿與資源觀', en: 'Leverage and capital' },
-  evals: { zh: 'Evals 與品味', en: 'Evals and taste' },
+  evals: { zh: '驗證與品味', en: 'Checks and taste' },
   output: { zh: '複利產出與資安', en: 'Compounding output and security' },
 }
 
@@ -163,7 +164,7 @@ export const DIM_SHORT: Record<DimId, L> = {
   frontier: { zh: '認知', en: 'Frontier' },
   workflow: { zh: '工作流', en: 'Workflow' },
   leverage: { zh: '槓桿', en: 'Leverage' },
-  evals: { zh: 'Evals', en: 'Evals' },
+  evals: { zh: '驗證', en: 'Checks' },
   output: { zh: '產出', en: 'Output' },
 }
 
@@ -214,22 +215,22 @@ export const TIER: Record<TierId, { name: L; why: L }> = {
   power: {
     name: { zh: '線性的進階使用者', en: 'Power user, still linear' },
     why: {
-      zh: '你是辦公室裡最會用 AI 的人，這正是問題所在：你拿自己跟同事比，而不是跟曲線比。你的每一份產出仍然要經過你的手，一個 agent、一條工作線、全程盯著。你優化的是自己的速度，不是一套能自己運轉的系統。',
-      en: 'You are the best AI user in your office, and that is the problem: you measure yourself against colleagues instead of the curve. Every output still passes through your hands, with one agent, one line of work, watched the whole time. You are optimising your own speed, not a system that runs without you.',
+      zh: '你很可能是身邊最會用 AI 的人，風險也在這裡：拿自己跟同事比，而不是跟曲線比。你的每一份產出仍然要經過你的手，一次一件、全程盯著。你優化的是自己的速度，不是一套能自己運轉的系統。',
+      en: 'You are probably the best AI user around you, and that is the risk: measuring yourself against colleagues instead of the curve. Every output still passes through your hands, one piece at a time, watched throughout. You are optimising your own speed, not a system that runs without you.',
     },
   },
   rebuilder: {
     name: { zh: '工作流重構者', en: 'Workflow rebuilder' },
     why: {
-      zh: '你已經重構了工作方式，離指數曲線只差一步，而這一步最難：把「我做得很快」變成「我不在場時系統也做得對」。卡住你的通常是驗證。沒有 eval 就不敢放手，不敢放手，並行度就上不去。',
-      en: 'You have rebuilt how you work and are one step from the exponential curve. It is the hardest step: turning “I work fast” into “the system gets it right when I am not there”. Verification is usually what stops you. Without evals you cannot let go, and without letting go you cannot run in parallel.',
+      zh: '你已經重構了工作方式，離指數曲線只差一步，而這一步最難：把「我做得很快」變成「我不在場時系統也做得對」。卡住人的通常是驗證：沒有可以重複的驗收標準就不敢放手，不敢放手，並行度就上不去。',
+      en: 'You have rebuilt how you work and are one step from the exponential curve. It is the hardest step: turning “I work fast” into “the system gets it right when I am not there”. Verification is usually what stops people here: without checks you can repeat you cannot let go, and without letting go you cannot run in parallel.',
     },
   },
   operator: {
     name: { zh: '指數操作者', en: 'Exponential operator' },
     why: {
-      zh: '你在那 1% 裡。你的產出已經和工時脫鉤，瓶頸從「做」移到了「審查和判斷」。接下來的風險是高原：流程能跑就不再重測，而模型每隔幾個月就讓你一半的鷹架變得多餘。你的對手是三個月前的自己。',
-      en: 'You are in the 1%. Your output has decoupled from your hours and the bottleneck has moved from doing to reviewing and judging. The risk now is a plateau: the process works so you stop re-testing, while each new model makes half your scaffolding redundant. Your competition is you, three months ago.',
+      zh: '你在那 1% 裡。你把整件工作交出去，瓶頸從「做」移到了「審查和判斷」。接下來的風險是高原：流程能跑就不再重測，而模型每隔幾個月就讓你一半的鷹架變得多餘。你的對手是三個月前的自己。',
+      en: 'You are in the 1%. You hand over whole pieces of work, and the bottleneck has moved from doing to reviewing and judging. The risk now is a plateau: the process works so you stop re-testing, while each new model makes half your scaffolding redundant. Your competition is you, three months ago.',
     },
   },
   architect: {
@@ -272,27 +273,27 @@ export const DIM_VERDICT: Record<DimId, [L, L, L]> = {
   ],
   output: [
     { zh: '用了 AI，交付量卻幾乎沒變。', en: 'You use AI, and ship about as much as before.' },
-    { zh: '有變快，但還不到複利，也沒有紀錄可證。', en: 'You are faster, but it is not compounding and there is no record of it.' },
-    { zh: '交付量有紀錄，你懂得及早放棄，權限也守得住。', en: 'Your shipping is on record, you abandon early and you hold permissions tight.' },
+    { zh: '有變快，但還不到複利。', en: 'You are faster, but it is not compounding yet.' },
+    { zh: '交付量明顯放大，你懂得及早放棄，權限也守得住。', en: 'You ship far more than before, abandon early and hold permissions tight.' },
   ],
 }
 
 export const FLAG: Record<FlagId, L> = {
   swarmOnBudget: {
-    zh: `你說同時跑很多 agent，但每月花費不超過 ${FRONTIER.spend.basic} 美元。這兩件事很難同時成立，已扣 5 分。`,
-    en: `You report many agents in parallel on ${usd(FRONTIER.spend.basic)} a month or less. Both are unlikely to be true, so 5 points were deducted.`,
+    zh: '你說同時跑很多 agent，但過去 30 天的 AI 花費是 0 美元。這兩件事很難同時成立，所以並行這一題只以「一到兩個 agent」計分。',
+    en: 'You report many agents in parallel on $0 of AI spend in the last 30 days. Both are unlikely to be true, so the parallel question is scored as “one or two agents”.',
   },
   unmeasured: {
-    zh: '你回報 5 倍以上的產出，卻沒有事先定義的驗收標準。沒有量測的倍數只是感覺，已扣 5 分。',
-    en: 'You report five times the output without acceptance criteria defined in advance. An unmeasured multiple is a feeling, so 5 points were deducted.',
+    zh: '你回報 5 倍以上的產出，卻沒有拿任何標準來驗收。沒有量測的倍數只是感覺，所以產出這一題只以「2 倍到不到 5 倍」計分。',
+    en: 'You report five times the output or more, with nothing to check the work against. An unmeasured multiple is a feeling, so the output question is scored as “double to just under five times”.',
   },
   openDoor: {
-    zh: '你並行跑多個 agent，權限卻全開。產出越高，這個破口的代價越大，已扣 4 分。',
-    en: 'You run agents in parallel with permissions wide open. The more you ship, the more that gap costs, so 4 points were deducted.',
+    zh: '你並行跑多個 agent，權限卻大多全開。產出越高，這個破口的代價越大，所以並行這一題只以「一到兩個 agent」計分。',
+    en: 'You run agents in parallel with most permissions switched on. The more you ship, the more that gap costs, so the parallel question is scored as “one or two agents”.',
   },
   overclaim: {
-    zh: '你回報的做法已經在前段，知識題卻答對不到一半。會這樣做事的人通常答得出這些題，已扣 5 分。',
-    en: 'You report practice near the front, yet got fewer than half the knowledge questions right. People who work that way can usually answer them, so 5 points were deducted.',
+    zh: '你回報的做法已經在前段，知識題卻答對不到一半。會這樣做事的人通常答得出這些題，所以扣了最多 5 分。',
+    en: 'You report practice near the front, yet got fewer than half the knowledge questions right. People who work that way can usually answer them, so up to 5 points were taken off.',
   },
   theoryOnly: {
     zh: '你讀的比做的多：認知分數遠高於工作流分數。知道曲線在哪裡，不等於站在曲線上。',
@@ -306,40 +307,117 @@ export const GATED_NOTE: L = {
 }
 
 export const GATED_ONE_NOTE: L = {
-  zh: `你的分數已到前 1% 的邊緣，但前 1% 有兩個共同點你沒有同時做到：把整件工作交給 agent（並行 ${FRONTIER.fleet} 個以上，或最重要的週期性工作由 agent 從頭做到尾），以及動工前就寫好驗收標準。落點因此停在前 1.1%。`,
-  en: `Your score reaches the edge of the top 1%, but you do not do both things the top 1% share: handing whole pieces of work to agents (${FRONTIER.fleet} or more in parallel, or your main recurring work delivered end to end by an agent), and writing acceptance criteria before work starts. Your rank therefore stops at the top 1.1%.`,
+  zh: `你的分數已到前 1% 的邊緣，但前 1% 有三個共同點你沒有同時做到：把整件工作交給 agent（並行 ${FRONTIER.fleet} 個以上，或最重要的週期性工作由 agent 從頭做到尾）、動工前就寫好驗收標準，以及實際交付量至少是過去的 2 倍。落點因此停在前 1.1%。`,
+  en: `Your score reaches the edge of the top 1%, but you do not do all three things the top 1% share: handing whole pieces of work to agents (${FRONTIER.fleet} or more in parallel, or your main recurring work delivered end to end by an agent), writing acceptance criteria before work starts, and shipping at least double what you used to. Your rank therefore stops at the top 1.1%.`,
 }
 
-export const PLAN: Record<DimId, [L, L, L, L]> = {
+/** A step in the 30-day plan. */
+type Steps = [L, L, L, L]
+
+/**
+ * The 30-day plan for the weakest dimension, by how far along the person is in it:
+ * [below 35: first steps, 35 to 69: build the habit, 70 and above: keep it sharp].
+ */
+export const PLAN: Record<DimId, [Steps, Steps, Steps]> = {
   frontier: [
-    { zh: '列出 10 件你認定「AI 做不到」的事，用目前最強的付費模型逐一重測，記下結果。', en: 'List 10 things you believe AI cannot do. Re-test each on the strongest paid model and record what happens.' },
-    { zh: '交給 agent 一個你估計要 2 小時以上的完整任務，中途不介入，看它能走多遠。', en: 'Give an agent a complete task you estimate at over 2 hours. Do not step in. See how far it gets.' },
-    { zh: '訂閱兩個一手來源（模型的 release notes 和 system card），退訂一個二手解讀。', en: 'Follow two primary sources (model release notes and system cards) and drop one second-hand commentator.' },
-    { zh: '把重測清單變成固定儀式：每次主要模型更新的那一週重跑，記下哪些「不行」變成了「行」。', en: 'Make the re-test list a ritual: re-run it the week of every major model release and note what flipped to “works”.' },
+    [
+      { zh: '列出 3 件你覺得「AI 做不好」的事，用付費等級的最新模型各試一次，記下結果。', en: 'List 3 things you think AI does badly. Try each once on a current paid-tier model and note what happens.' },
+      { zh: '訂閱一個官方來源，例如任一家模型公司的更新公告。每次更新讀標題就好。', en: 'Follow one official source, such as a model maker’s release announcements. Reading the headlines is enough.' },
+      { zh: '把一件你平常要花 30 分鐘的事整件交給 AI，看它能做到哪裡。', en: 'Hand AI one whole job that normally takes you 30 minutes and see how far it gets.' },
+      { zh: '月底回頭看第 1 週那 3 件事，哪些已經做得到了？把清單留著，三個月後再試。', en: 'At month end go back to the 3 things from week 1. Which work now? Keep the list and try again in three months.' },
+    ],
+    [
+      { zh: '列出 10 件你認定「AI 做不到」的事，用目前最強的付費模型逐一重測，記下結果。', en: 'List 10 things you believe AI cannot do. Re-test each on the strongest paid model and record what happens.' },
+      { zh: '交給 agent 一個你估計要 2 小時以上的完整任務，中途不介入，看它能走多遠。', en: 'Give an agent a complete task you estimate at over 2 hours. Do not step in. See how far it gets.' },
+      { zh: '訂閱兩個一手來源（模型的 release notes 和 system card），退訂一個二手解讀。', en: 'Follow two primary sources (model release notes and system cards) and drop one second-hand commentator.' },
+      { zh: '把重測清單變成固定習慣：每次主要模型更新的那一週重跑，記下哪些「不行」變成了「行」。', en: 'Make the re-test list a habit: re-run it the week of every major model release and note what flipped to “works”.' },
+    ],
+    [
+      { zh: '把你的失敗任務清單變成可以一鍵重跑的測試，新模型上線當天就跑。', en: 'Turn your list of failed tasks into a test you can re-run in one step, and run it the day a model lands.' },
+      { zh: '記錄你交出去的最長任務跑了多久，每季更新一次，看它怎麼變化。', en: 'Record how long your longest hand-off ran. Update it every quarter and watch how it changes.' },
+      { zh: '申請至少一個早期存取或測試版計畫。', en: 'Apply for at least one early-access or beta programme.' },
+      { zh: '把這一季「以前不行、現在行」的清單寫下來，分享給團隊。', en: 'Write up this quarter’s list of what used to fail and now works, and share it with your team.' },
+    ],
   ],
   workflow: [
-    { zh: '挑一項每週重複的工作，寫成規格加驗收條件，整件交給 agent，不要逐句修改。', en: 'Pick one weekly task. Write a spec with acceptance criteria and hand over the whole thing, without line edits.' },
-    { zh: '同時開 3 個 agent 做 3 條互不相依的工作線，各用獨立工作區。你只做審查。', en: 'Run 3 agents on 3 independent lines of work, each in its own workspace. You only review.' },
-    { zh: '把其中一條排程化：定時觸發，失敗時自動通知你。', en: 'Put one of those lines on a schedule: triggered by time, alerting you on failure.' },
-    { zh: '算出這個月「親手做」和「審查」的時間比。目標是審查超過一半。', en: 'Work out this month’s ratio of doing to reviewing. Aim for reviewing to exceed half.' },
+    [
+      { zh: '挑一件每週都要做的事，這週先請 AI 做出初稿，你再修改。', en: 'Pick something you do every week. This week have AI write the first draft, then edit it.' },
+      { zh: '同一件事，這次先用三四句話寫清楚「要什麼、什麼算完成」，再交給 AI。', en: 'The same job again, but first write three or four sentences on what you want and what counts as done.' },
+      { zh: '試一次能自己連續做多步的 agent 工具，交給它一件 10 到 20 分鐘的小任務。', en: 'Try an agent tool that carries out many steps by itself. Give it one small job of 10 to 20 minutes.' },
+      { zh: '記下這個月哪些事是 AI 起頭的、哪些是你從零開始。下個月多換一件過去。', en: 'Note which jobs AI started this month and which you started from nothing. Move one more across next month.' },
+    ],
+    [
+      { zh: '挑一項每週重複的工作，寫成規格加驗收條件，整件交給 agent，不要逐句修改。', en: 'Pick one weekly task. Write a spec with acceptance criteria and hand over the whole thing, without line edits.' },
+      { zh: '同時開 3 個 agent 做 3 條互不相依的工作線，各用獨立工作區。你只做審查。', en: 'Run 3 agents on 3 independent lines of work, each in its own workspace. You only review.' },
+      { zh: '把其中一條排程化：定時觸發，失敗時自動通知你。', en: 'Put one of those lines on a schedule: triggered by time, alerting you on failure.' },
+      { zh: '算出這個月「親手做」和「審查」的時間比。目標是審查超過一半。', en: 'Work out this month’s ratio of doing to reviewing. Aim for reviewing to exceed half.' },
+    ],
+    [
+      { zh: '找出你還在親手做的最大一塊工作，寫成規格交給 agent。', en: 'Find the largest piece of work you still do by hand. Write it up as a spec and hand it to an agent.' },
+      { zh: '把並行的工作線交給程式調度，你只處理它標記的例外。', en: 'Let software dispatch your parallel lines of work. You handle only the exceptions it flags.' },
+      { zh: '為每條自動流程加上失敗通知和自動重試，測一次「我三天不在」會怎樣。', en: 'Add failure alerts and automatic retries to each automated flow, then test what happens when you are away for three days.' },
+      { zh: '刪掉一個新模型已經不需要的鷹架或提示，確認結果沒有變差。', en: 'Remove one piece of scaffolding or prompting a newer model no longer needs, and confirm results hold.' },
+    ],
   ],
   leverage: [
-    { zh: '算出你的時薪，再算上個月的 AI 花費替你換回了幾個小時。', en: 'Work out your hourly rate, then how many hours last month’s AI spend bought back.' },
-    { zh: '把 AI 預算提高到現在的 5 倍，維持一個月，只用最強的模型。', en: 'Raise your AI budget to 5 times today’s for one month, using only the strongest model.' },
-    { zh: '記錄每條工作線的花費和產出，找出每一美元報酬最高的那一條。', en: 'Log spend and output per line of work. Find the one with the highest return per dollar.' },
-    { zh: '停掉報酬最低的用法，把那筆預算移到報酬最高的那一條。', en: 'Stop the lowest-returning use and move that budget to the highest-returning line.' },
+    [
+      { zh: '記下這週每一次用 AI：做了什麼、大概省了幾分鐘。', en: 'Note every time you use AI this week: what for, and roughly how many minutes it saved.' },
+      { zh: '如果你用的是免費版，升級一個付費方案一個月，同一件事兩邊各做一次來比較。', en: 'If you are on a free tier, pay for one plan for a month and do the same job on both to compare.' },
+      { zh: '拿同一件工作試兩個不同的模型或工具，記下哪個做得比較好。', en: 'Try the same job on two different models or tools and note which does it better.' },
+      { zh: '把省下的時間換算成你的時薪，和這個月的花費比一比，再決定下個月怎麼調整。', en: 'Turn the time saved into money at your hourly rate, compare it with this month’s spend, and adjust next month.' },
+    ],
+    [
+      { zh: '算出你的時薪，再算上個月的 AI 花費替你換回了幾個小時。', en: 'Work out your hourly rate, then how many hours last month’s AI spend bought back.' },
+      { zh: '做一個有上限的實驗：先定好這個月最多多花多少，全部用在最強的模型上，記下多換回幾個小時。', en: 'Run a capped experiment: set the most you will add this month, spend it on the strongest model, and record the hours it buys back.' },
+      { zh: '記錄每條工作線的花費和成果，找出每一美元報酬最高的那一條。', en: 'Log spend and results per line of work. Find the one with the highest return per dollar.' },
+      { zh: '停掉報酬最低的用法，把那筆預算移到報酬最高的那一條。', en: 'Stop the lowest-returning use and move that budget to the highest-returning line.' },
+    ],
+    [
+      { zh: '列出每條工作線這個月的花費和成果，算出每一美元的報酬。', en: 'List this month’s spend and results for each line of work and work out the return per dollar.' },
+      { zh: '停掉報酬最低的那一條，把資源移到報酬最高的那一條。', en: 'Stop the line with the lowest return and move its resources to the one with the highest.' },
+      { zh: '大量而簡單的工作改用便宜的模型，用你自己的測試確認品質沒有掉。', en: 'Move simple, high-volume work to a cheaper model, and confirm with your own tests that quality holds.' },
+      { zh: '把分派規則寫進系統，新模型上線時重測並更新。', en: 'Write the routing rules into the system, then re-test and update them when a model ships.' },
+    ],
   ],
   evals: [
-    { zh: '為你最常交給 AI 的任務寫一份評分準則：什麼算好，什麼直接退件。', en: 'Write a rubric for the task you delegate most: what counts as good and what is rejected outright.' },
-    { zh: '收集 20 個真實案例，包含 AI 過去做錯的，做成固定測試集。', en: 'Collect 20 real cases, including ones AI got wrong, as a fixed test set.' },
-    { zh: '每次改 prompt 或換模型都跑這 20 題。用分數決定，不憑感覺。', en: 'Run those 20 on every prompt or model change. Decide by score, not by feel.' },
-    { zh: '把準則交給另一個模型當評審，抽 10 題核對它和你的判斷是否一致。', en: 'Give the rubric to a second model as judge and check 10 cases against your own verdicts.' },
+    [
+      { zh: '下次收下 AI 的產出之前，先拿原始資料或需求核對三個重點。', en: 'Before you next accept AI’s output, check three key points against the source or the brief.' },
+      { zh: '為你最常交給 AI 的一件事，寫下三條「這樣才算好」的標準。', en: 'For the job you give AI most often, write down three things that make a result good.' },
+      { zh: 'AI 做錯時不要只按重新生成。寫出哪裡錯、為什麼錯，再請它改。', en: 'When AI gets it wrong, don’t just regenerate. Say what is wrong and why, then ask for the fix.' },
+      { zh: '把這個月它犯過的錯整理成一份清單，下次交辦前先貼給它。', en: 'Collect this month’s mistakes into one list and give it to AI before the next job.' },
+    ],
+    [
+      { zh: '為你最常交給 AI 的任務寫一份評分準則：什麼算好，什麼直接退件。', en: 'Write a rubric for the task you delegate most: what counts as good and what is rejected outright.' },
+      { zh: '收集 20 個真實案例，包含 AI 過去做錯的，做成固定測試集。', en: 'Collect 20 real cases, including ones AI got wrong, as a fixed test set.' },
+      { zh: '每次改 prompt 或換模型都跑這 20 題。用分數決定，不憑感覺。', en: 'Run those 20 on every prompt or model change. Decide by score, not by feel.' },
+      { zh: '把準則交給另一個模型當評審，抽 10 題核對它和你的判斷是否一致。', en: 'Give the rubric to a second model as judge and check 10 cases against your own verdicts.' },
+    ],
+    [
+      { zh: '把測試集擴充到涵蓋這一季每一次真實失敗。', en: 'Extend your test set to cover every real failure from this quarter.' },
+      { zh: '抽 20 題，核對自動評審和你本人判斷的一致率。低於九成就修準則。', en: 'Take 20 cases and check how often the automated judge agrees with you. Below nine in ten, fix the rubric.' },
+      { zh: '每次換模型或改提示都跑完整測試，把分數存成歷史紀錄。', en: 'Run the full test set on every model or prompt change and keep the scores as a history.' },
+      { zh: '請一位同事照你的準則獨立評 10 題，看結論是否一致。', en: 'Ask a colleague to grade 10 cases with your rubric, without you, and see if the verdicts match.' },
+    ],
   ],
   output: [
-    { zh: '開始記錄每週已交付的東西：上線、送出、收款。草稿不算。', en: 'Start logging what ships each week: launched, sent, paid. Drafts do not count.' },
-    { zh: '立一條規則：agent 偏離超過 20 分鐘就砍掉重開，不再來回修。', en: 'Set a rule: an agent off course for over 20 minutes is killed and restarted, not repaired.' },
-    { zh: '挑一個重要任務，同時跑 3 種做法，只留最好的一個。', en: 'Take one important task, run 3 approaches at once and keep only the best.' },
-    { zh: '檢查所有 agent 的權限：改為最小權限，機密移出 context，外部內容視為不可信。', en: 'Audit every agent’s permissions: least privilege, secrets out of context, outside content untrusted.' },
+    [
+      { zh: '記下這週實際交出去的東西：寄出的、上線的、交件的。草稿不算。', en: 'Note what you actually delivered this week: sent, launched, handed in. Drafts do not count.' },
+      { zh: '挑其中一件，下週整件用 AI 協助完成，記下花了多少時間。', en: 'Pick one of those and do all of it with AI’s help next week. Note how long it takes.' },
+      { zh: '看一遍你常用的 AI 工具的資料和權限設定，關掉用不到的。', en: 'Go through the data and permission settings of the AI tools you use, and switch off what you don’t need.' },
+      { zh: '立一條規則：客戶資料、密碼和金鑰不貼進對話。', en: 'Set one rule: no customer data, passwords or keys pasted into a conversation.' },
+    ],
+    [
+      { zh: '開始記錄每週已交付的東西：上線、送出、收款。草稿不算。', en: 'Start logging what ships each week: launched, sent, paid. Drafts do not count.' },
+      { zh: `立一條規則：agent 偏離超過 ${FRONTIER.driftMinutes} 分鐘就砍掉重開，不再來回修。`, en: `Set a rule: an agent off course for over ${FRONTIER.driftMinutes} minutes is killed and restarted, not repaired.` },
+      { zh: '挑一個重要任務，同時跑 3 種做法，只留最好的一個。', en: 'Take one important task, run 3 approaches at once and keep only the best.' },
+      { zh: '檢查所有 agent 的權限：改為最小權限，機密移出 context，外部內容視為不可信。', en: 'Audit every agent’s permissions: least privilege, secrets out of context, outside content untrusted.' },
+    ],
+    [
+      { zh: '重要任務一律同時跑幾種做法，只留最好的一個。', en: 'For every important task, run several approaches at once and keep only the best.' },
+      { zh: '為所有 agent 加上稽核紀錄，查得到誰在什麼時候做了什麼。', en: 'Give every agent an audit log that shows what it did and when.' },
+      { zh: '檢查一次權限：有沒有哪個 agent 拿到的比它需要的多。', en: 'Review permissions once: does any agent hold more than it needs?' },
+      { zh: '把這一季的交付紀錄和上一季比，找出沒有跟著放大的那一段。', en: 'Compare this quarter’s shipping record with last quarter’s and find the part that did not grow.' },
+    ],
   ],
 }
 

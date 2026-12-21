@@ -50,6 +50,22 @@ describe('question bank', () => {
     expect(new Set(QUESTIONS.map((q) => q.id)).size).toBe(17)
   })
 
+  // The wording must not give the grading away: picking by length, without reading, gets nowhere.
+  it('does not let the longest option stand in for the best one', () => {
+    for (const lang of ['zh', 'en'] as const) {
+      const longest = (opts: L[]) => opts.reduce((best, o, i) => (o[lang].length > opts[best][lang].length ? i : best), 0)
+      const picks = QUESTIONS.map((q) => longest(q.options))
+      expect(picks.filter((p) => p === 4).length).toBeLessThanOrEqual(5)
+      expect(picks.filter((p) => p >= 3).length).toBeLessThanOrEqual(9)
+      const known = KNOWLEDGE.map((k) => longest(k.options.slice(0, 4)))
+      expect(known.filter((p, i) => p === KNOWLEDGE[i].correct).length).toBeLessThanOrEqual(2)
+      for (const strategy of [longest, (opts: L[]) => opts.reduce((best, o, i) => (o[lang].length < opts[best][lang].length ? i : best), 0)]) {
+        const sheetFor = [...QUESTIONS.map((q) => strategy(q.options)), ...KNOWLEDGE.map((k) => strategy(k.options.slice(0, 4)))]
+        expect(computeResult(sheetFor).topPct).toBeGreaterThan(5)
+      }
+    }
+  })
+
   it('is fully bilingual', () => {
     const check = (l: L) => {
       expect(l.zh.trim().length).toBeGreaterThan(0)
@@ -61,7 +77,7 @@ describe('question bank', () => {
     }
     KNOWLEDGE.forEach((k) => check(k.explain))
     Object.values(TIER).forEach((t) => (check(t.name), check(t.why)))
-    Object.values(PLAN).forEach((p) => p.forEach(check))
+    Object.values(PLAN).forEach((bands) => bands.forEach((steps) => steps.forEach(check)))
     Object.values(UI).forEach((v) => (Array.isArray(v) ? v.forEach(check) : check(v)))
   })
 })
@@ -100,14 +116,33 @@ describe.skipIf(CALIBRATED)('hand-set percentile model', () => {
 })
 
 describe('scoring model', () => {
-  it('never gets worse when a single answer improves, absent contradictions', () => {
+  it('never gets worse when a single answer improves', () => {
     for (let level = 0; level < 4; level++) {
       const base = computeResult(all(level))
       QUESTIONS.forEach((q) => {
         const better = computeResult(withAnswers(level, { [q.id]: level + 1 }))
-        if (better.flags.length === 0) expect(better.topPct).toBeLessThanOrEqual(base.topPct)
+        expect(better.topPct).toBeLessThanOrEqual(base.topPct)
       })
     }
+  })
+
+  // Any sheet, contradictions and wrong knowledge answers included: one better answer never costs points.
+  it('never gets worse when a single answer improves, on any sheet', () => {
+    let seed = 20261220
+    const rand = (n: number) => ((seed = (seed * 1664525 + 1013904223) >>> 0), seed % n)
+    for (let run = 0; run < 400; run++) {
+      const base = [...QUESTIONS.map(() => rand(5)), ...KNOWLEDGE.map(() => rand(5))]
+      const before = computeResult(base)
+      QUESTIONS.forEach((_, i) => {
+        if (base[i] === 4) return
+        const after = computeResult(base.map((v, j) => (j === i ? v + 1 : v)))
+        expect(after.composite).toBeGreaterThanOrEqual(before.composite - 1e-9)
+        expect(after.topPct).toBeLessThanOrEqual(before.topPct + 1e-12)
+      })
+    }
+    // The pair that used to drop a grade: better verification, same knowledge answers.
+    const [worse, better] = ['3332333333222222212444', '3332333333232222212444'].map((c) => computeResult(decodeAnswers(c)!))
+    expect(better.composite).toBeGreaterThan(worse.composite)
   })
 
   it('maps score to percentile monotonically inside the stated range', () => {
@@ -128,12 +163,16 @@ describe('scoring model', () => {
     expect(lopsided.band).toBe('linear')
   })
 
-  it('deducts points for contradictory answers', () => {
+  it('does not credit a claim that another answer contradicts', () => {
     const honest = computeResult(withAnswers(2, { parallel: 3, spend: 3, security: 3 }))
-    const cheap = computeResult(withAnswers(2, { parallel: 3, spend: 1, security: 3 }))
+    const free = computeResult(withAnswers(2, { parallel: 3, spend: 0, security: 3 }))
     expect(honest.flags).toEqual([])
-    expect(cheap.flags).toContain('swarmOnBudget')
-    expect(cheap.penalty).toBe(5)
+    expect(free.flags).toContain('swarmOnBudget')
+    // The fleet counts for no more than one or two agents would: nothing is subtracted beyond that.
+    expect(free.dims.workflow).toBe(computeResult(withAnswers(2, { spend: 0, security: 3 })).dims.workflow)
+    expect(free.penalty).toBe(0)
+    // A small paid plan is not a contradiction.
+    expect(computeResult(withAnswers(2, { parallel: 3, spend: 1, security: 3 })).flags).toEqual([])
 
     expect(computeResult(withAnswers(2, { multiple: 4, verify: 0 })).flags).toContain('unmeasured')
     expect(computeResult(withAnswers(2, { parallel: 4, spend: 3, security: 1 })).flags).toContain('openDoor')
@@ -146,6 +185,8 @@ describe('scoring model', () => {
     expect(computeResult(all(4)).months).toBe(15)
     expect(displacedQuarter(-24, new Date(2026, 11, 19))).toEqual({ year: 2024, quarter: 4 })
     expect(displacedQuarter(4, new Date(2026, 11, 19))).toEqual({ year: 2027, quarter: 2 })
+    // Anchored to the edition, so a report reads the same whenever it is opened.
+    expect(displacedQuarter(0)).toEqual({ year: Number(BENCH.reviewedAt.slice(0, 4)), quarter: Math.floor((Number(BENCH.reviewedAt.slice(5, 7)) - 1) / 3) + 1 })
   })
 })
 
@@ -228,11 +269,14 @@ describe('knowledge check', () => {
   })
 
   it('defines the top-1% gate as whole work handed over plus criteria set first', () => {
-    expect(meetsOnePct({ parallel: 3, recurring: 0, verify: 3 })).toBe(true)
-    expect(meetsOnePct({ parallel: 1, recurring: 3, verify: 4 })).toBe(true)
-    expect(meetsOnePct({ parallel: 4, recurring: 4, verify: 2 })).toBe(false)
-    expect(meetsOnePct({ parallel: 2, recurring: 2, verify: 4 })).toBe(false)
-    expect(meetsOnePct({ parallel: NaN, recurring: NaN, verify: 4 })).toBe(false)
+    expect(meetsOnePct({ parallel: 3, recurring: 0, verify: 3, multiple: 2 })).toBe(true)
+    expect(meetsOnePct({ parallel: 1, recurring: 3, verify: 4, multiple: 4 })).toBe(true)
+    expect(meetsOnePct({ parallel: 4, recurring: 4, verify: 2, multiple: 4 })).toBe(false)
+    expect(meetsOnePct({ parallel: 2, recurring: 2, verify: 4, multiple: 4 })).toBe(false)
+    expect(meetsOnePct({ parallel: NaN, recurring: NaN, verify: 4, multiple: 4 })).toBe(false)
+    // Advanced practice that ships no more than before is not the 1%.
+    expect(meetsOnePct({ parallel: 4, recurring: 4, verify: 4, multiple: 1 })).toBe(false)
+    expect(computeResult(sheet(4, 5, { multiple: 0 })).band).toBe('linear')
   })
 
   // Pinned to the hand-set model: under calibration the same sheets may sit outside the 1% anyway.
@@ -240,7 +284,7 @@ describe('knowledge check', () => {
     const inside = computeResult(sheet(3, 5))
     expect(inside.gatedOne).toBe(false)
     expect(inside.topPct).toBeLessThanOrEqual(1)
-    const lacking: Record<string, number>[] = [{ verify: 2 }, { parallel: 2, recurring: 2 }]
+    const lacking: Record<string, number>[] = [{ verify: 2 }, { parallel: 2, recurring: 2 }, { multiple: 1 }]
     for (const missing of lacking) {
       const r = computeResult(sheet(4, 5, { ...missing, security: 4 }))
       expect(r.gatedOne).toBe(true)
@@ -370,7 +414,7 @@ describe('edition and frontier', () => {
       return [q.q, ...q.options].map((l) => `${l.zh} ${l.en}`).join(' ')
     }
     expect(text('parallel')).toContain(`${FRONTIER.swarm} 個以上`)
-    expect(text('parallel')).toContain(`${FRONTIER.fleet} to ${FRONTIER.swarm - 1} agents in parallel`)
+    expect(text('parallel')).toContain(`${FRONTIER.fleet} to ${FRONTIER.swarm - 1} in parallel`)
     expect(text('waiting')).toContain(`${FRONTIER.longTaskMinutes} minutes`)
     expect(text('giveup')).toContain(`${FRONTIER.driftMinutes} 分鐘`)
     expect(text('multiple')).toContain(`${FRONTIER.lookbackMonths} months`)

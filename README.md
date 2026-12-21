@@ -74,8 +74,11 @@ Open `/?ds=1`, or use the footer link, for the living design-system reference.
 - Answer levels 0 to 4 are worth 0, 20, 45, 75, 100 points; a dimension is the mean of its questions.
 - Behaviour score = 75% weighted mean (workflow 25%, evals 25%, output 20%, frontier 15%, leverage 15%) + 25% weakest dimension.
 - Knowledge score: right 100, wrong 0, "I'm not sure" 25 (what a blind guess among four earns on average), averaged over the 5 questions.
-- Top-1% gate: a result enters the top 1% only with whole work handed to agents (3 or more in parallel, or the main recurring work delivered end to end) and acceptance criteria written before work starts; otherwise it stops at the top 1.1%. Sources are in the comment on `ONE_PCT_GATE_PCT` in `src/lib/scoring.ts`.
-- Composite = 85% behaviour + 15% knowledge, minus deductions for contradictory answers (including reported practice far ahead of knowledge).
+- Top-1% gate: a result enters the top 1% only with whole work handed to agents (3 or more in parallel, or the main recurring work delivered end to end) acceptance criteria written before work starts, and at least double the output shipped before; otherwise it stops at the top 1.1%. Sources are in the comment on `ONE_PCT_GATE_PCT` in `src/lib/scoring.ts`.
+- Composite = 85% behaviour + 15% knowledge.
+- A claim that another answer contradicts (many agents on $0 of spend, many agents with permissions wide open, five times the output with nothing to check it against) is not credited above level 2. Nothing is subtracted, so improving any answer can never lower the score; a test checks this on random answer sheets.
+- Up to 5 points come off when reported practice runs far ahead of the knowledge check (fewer than half right). The deduction grows gradually with the reported practice.
+- Answer options are kept comparable in length, so the wording does not give the grading away. A test fails if always picking the longest (or shortest) option lands inside the top 5%.
 - The composite is converted to "top X%" on a log scale. Until `calibration.json` holds anchors for the current edition, the hand-set anchors in `scoring.ts` are used; they are a model, not survey data.
 - A result cannot go below the top 0.002% without the early-access answer.
 - A result is shared as `?r=` followed by 22 characters, one per question (15- and 20-digit links from earlier question sets still open; questions they lack are not scored) plus `v=` with the edition, so a link reproduces the full report with no backend and says when it was answered on an older edition.

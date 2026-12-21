@@ -14,7 +14,7 @@ export const BENCH = {
   /** YYYY.MM. Bump on every review that changes FRONTIER, an option, or the scoring. */
   version: '2026.12',
   /** The day FRONTIER was last checked against the real frontier. */
-  reviewedAt: '2026-12-19',
+  reviewedAt: '2026-12-20',
   /** After this many days without a review the page says the edition may be out of date. */
   reviewEveryDays: 120,
 } as const

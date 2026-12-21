@@ -69,21 +69,30 @@ export type TierId = 'spectator' | 'chat' | 'power' | 'rebuilder' | 'operator' |
 export type BandId = 'linear' | 'exponential' | 'frontier'
 export type FlagId = 'swarmOnBudget' | 'unmeasured' | 'openDoor' | 'theoryOnly' | 'overclaim'
 
-export const FLAG_PENALTY: Record<FlagId, number> = {
-  swarmOnBudget: 5,
-  unmeasured: 5,
-  openDoor: 4,
-  theoryOnly: 0,
-  overclaim: 5,
-}
+/**
+ * A claim that another answer contradicts is not credited above this level. Nothing is subtracted:
+ * the answer simply stops counting past "does it sometimes". That keeps the score monotonic,
+ * because improving an answer can never cost points.
+ */
+export const UNCREDITED_ABOVE: Level = 2
+
+/**
+ * Reported practice ahead of what the person can explain. The deduction grows with the reported
+ * practice from nothing at OVERCLAIM_FROM to OVERCLAIM_MAX, slowly enough that a better answer
+ * always gains more than it costs.
+ */
+export const OVERCLAIM_MAX = 5
+export const OVERCLAIM_FROM = 50
+export const OVERCLAIM_FULL = 70
 
 export interface Result {
   dims: Record<DimId, number>
   weighted: number
-  /** Score from the behaviour questions alone, before deductions. */
+  /** Score from the behaviour questions alone, before the overclaim deduction. */
   behaviour: number
   /** The knowledge check. Null for a 15-digit link from before it existed. */
   knowledge: { marks: Mark[]; right: number; score: number } | null
+  /** Points taken off for reported practice ahead of knowledge. */
   penalty: number
   composite: number
   topPct: number
@@ -172,19 +181,32 @@ export const FRONTIER_GATE_PCT = 0.002
  *
  * Handing work over counts either way: several agents at once, or one recurring piece of work
  * delivered end to end. The second keeps the 1% open to work that has no use for a fleet.
+ *
+ * The 1% is also the band where output compounds, so the person must report shipping at least
+ * twice what they used to. Advanced practice with no more delivered stays outside it.
  */
 export const ONE_PCT_GATE_PCT = 1.1
-export const meetsOnePct = (a: { parallel: number; recurring: number; verify: number }) =>
-  (a.parallel >= 3 || a.recurring >= 3) && a.verify >= 3
+export const meetsOnePct = (a: { parallel: number; recurring: number; verify: number; multiple: number }) =>
+  (a.parallel >= 3 || a.recurring >= 3) && a.verify >= 3 && a.multiple >= 2
 
 export function computeResult(levels: Sheet): Result {
   if (levels.length !== ITEMS.length) throw new Error('answer count mismatch')
+  const indexOf = (id: string) => QUESTIONS.findIndex((q) => q.id === id)
   // NaN for an unanswered question: every comparison with it is false, so it never raises a flag.
-  const at = (id: string) => levels[QUESTIONS.findIndex((q) => q.id === id)] ?? NaN
+  const raw = (id: string) => levels[indexOf(id)] ?? NaN
+
+  // Cross-checks: a claim that another answer contradicts is not credited (see UNCREDITED_ABOVE).
+  const flags: FlagId[] = []
+  const credited = [...levels]
+  const uncredit = (id: string) => (credited[indexOf(id)] = Math.min(credited[indexOf(id)]!, UNCREDITED_ABOVE))
+  if (raw('parallel') >= 3 && raw('spend') <= 0) flags.push('swarmOnBudget'), uncredit('parallel')
+  if (raw('parallel') >= 3 && raw('security') <= 2) flags.push('openDoor'), uncredit('parallel')
+  if (raw('multiple') >= 3 && raw('verify') <= 1) flags.push('unmeasured'), uncredit('multiple')
+  const at = (id: string) => credited[indexOf(id)] ?? NaN
 
   const dims = {} as Record<DimId, number>
   for (const d of DIMS) {
-    const pts = QUESTIONS.flatMap((q, i) => (q.dim === d && levels[i] !== null ? [POINTS[levels[i]!]] : []))
+    const pts = QUESTIONS.flatMap((q, i) => (q.dim === d && credited[i] !== null ? [POINTS[credited[i]!]] : []))
     dims[d] = pts.length ? pts.reduce((a, b) => a + b, 0) / pts.length : 0
   }
   const partial = QUESTIONS.some((_, i) => levels[i] === null)
@@ -194,11 +216,6 @@ export function computeResult(levels: Sheet): Result {
   const weakest = ranked[0]
   const strongest = ranked[ranked.length - 1]
 
-  // Cross-checks: answers that are hard to hold at the same time lower the score.
-  const flags: FlagId[] = []
-  if (at('parallel') >= 3 && at('spend') <= 1) flags.push('swarmOnBudget')
-  if (at('multiple') >= 3 && at('verify') <= 1) flags.push('unmeasured')
-  if (at('parallel') >= 3 && at('security') <= 2) flags.push('openDoor')
   if (dims.frontier >= 70 && dims.workflow <= 30) flags.push('theoryOnly')
 
   const behaviour = (1 - WEAKEST_LINK) * weighted + WEAKEST_LINK * dims[weakest]
@@ -208,16 +225,17 @@ export function computeResult(levels: Sheet): Result {
     const marks = known.map((a, i) => markFor(i, a!))
     const right = marks.filter((m) => m === 'right').length
     knowledge = { marks, right, score: marks.reduce((s, m) => s + KNOWLEDGE_POINTS[m], 0) / marks.length }
-    // Reported practice well ahead of what the person can explain.
-    if (weighted >= 60 && right < KNOWLEDGE.length / 2) flags.push('overclaim')
   }
-  const penalty = flags.reduce((s, f) => s + FLAG_PENALTY[f], 0)
+  // Reported practice well ahead of what the person can explain.
+  const ahead = Math.min(1, Math.max(0, (weighted - OVERCLAIM_FROM) / (OVERCLAIM_FULL - OVERCLAIM_FROM)))
+  const penalty = knowledge && knowledge.right < KNOWLEDGE.length / 2 ? OVERCLAIM_MAX * ahead : 0
+  if (penalty >= 1) flags.push('overclaim')
 
   const base = knowledge ? (1 - KNOWLEDGE_WEIGHT) * behaviour + KNOWLEDGE_WEIGHT * knowledge.score : behaviour
   const composite = Math.max(0, Math.min(100, base - penalty))
 
   let topPct = scoreToTopPct(composite)
-  const gatedOne = topPct < ONE_PCT_GATE_PCT && !meetsOnePct({ parallel: at('parallel'), recurring: at('recurring'), verify: at('verify') })
+  const gatedOne = topPct < ONE_PCT_GATE_PCT && !meetsOnePct({ parallel: at('parallel'), recurring: at('recurring'), verify: at('verify'), multiple: at('multiple') })
   if (gatedOne) topPct = ONE_PCT_GATE_PCT
   const gated = topPct < FRONTIER_GATE_PCT && at('source') < 4
   if (gated) topPct = FRONTIER_GATE_PCT
@@ -256,8 +274,11 @@ export function formatPct(p: number): string {
   return decimals ? s.replace(/0+$/, '').replace(/\.$/, '') : s
 }
 
-/** Quarter of the AI world someone is living in, `months` away from `now`. */
-export function displacedQuarter(months: number, now = new Date()): { year: number; quarter: number } {
+/**
+ * The quarter `months` away from the day this edition was reviewed. Anchored to the edition, not
+ * to today, so the same answers read the same whenever the report is opened.
+ */
+export function displacedQuarter(months: number, now = new Date(`${BENCH.reviewedAt}T00:00:00`)): { year: number; quarter: number } {
   const d = new Date(now.getFullYear(), now.getMonth() + months, 1)
   return { year: d.getFullYear(), quarter: Math.floor(d.getMonth() / 3) + 1 }
 }

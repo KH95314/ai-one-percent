@@ -281,10 +281,10 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
       {/* 30-day plan */}
       <section className="wrap pt-24 lg:pt-32">
         <h2 className="h2">
-          {UI.planTitle[lang]} <span className="text-muted">{fill(UI.planFor[lang], { d: DIM_NAME[result.weakest][lang] })}</span>
+          {UI.planTitle[lang]} <span className="text-muted">{fill(UI[spread ? 'planFor' : 'planTie'][lang], { d: DIM_NAME[result.weakest][lang] })}</span>
         </h2>
         <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {PLAN[result.weakest].map((step, i) => (
+          {PLAN[result.weakest][verdictIndex(result.dims[result.weakest])].map((step, i) => (
             <li key={step.en}>
               <Card className="h-full p-6">
                 <p className="figure">{fill(UI.week[lang], { n: i + 1 })}</p>

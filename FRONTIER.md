@@ -17,7 +17,7 @@ The page warns visitors once an edition goes `BENCH.reviewEveryDays` (120) days 
 | Wording of questions and answers | `src/lib/questions.ts` | when a behaviour changed kind, not just size |
 | Knowledge check and its answer key | `src/lib/questions.ts` → `KNOWLEDGE` | when a question became common knowledge or its answer stopped being true |
 | Percentile anchors | `src/lib/calibration.json` | written by `npm run calibrate` |
-| Top-1% gate (the two behaviours it requires) | `src/lib/scoring.ts` → `meetsOnePct` | when those behaviours became ordinary |
+| Top-1% gate (the three behaviours it requires) | `src/lib/scoring.ts` → `meetsOnePct` | when those behaviours became ordinary |
 | Time-displacement anchors | `src/lib/scoring.ts` → `MONTH_ANCHORS` | when "the mainstream" moved |
 
 `FRONTIER` today (2026.12):

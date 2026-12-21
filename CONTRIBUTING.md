@@ -26,6 +26,10 @@ npm test && npm run build   # what CI runs
 - A behaviour question has five options, graded level 0 to 4. They must be **exhaustive and
   non-overlapping**: every respondent fits exactly one. Give numeric ranges explicit bounds.
 - Ask about what someone **did**, in a stated period, not what they believe or could do.
+- Keep the five options **comparable in length and detail**. A lower level is a real way of working
+  with its own reasons, not a strawman. The test suite fails when the best answer is usually the longest.
+- Write for any knowledge worker, not only people who code. Say what an unfamiliar term means the
+  first time it appears.
 - A knowledge question has exactly **one defensible right answer**, an explanation
   (`explain`), and stays true across vendors and model versions.
 - Do not reorder or remove existing questions without reading the comment on `EARLIER` in
