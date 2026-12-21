@@ -1,7 +1,7 @@
 import { BENCH } from './bench'
-import { TIER, timeLine } from './copy'
+import { TIER } from './copy'
 import type { Lang } from './questions'
-import { displacedQuarter, encodeAnswers, formatPct, type Result } from './scoring'
+import { encodeAnswers, formatPct, type Result } from './scoring'
 
 /** `version` is the edition the answers were given on, which is not always the current one. */
 export function shareUrl(levels: readonly (number | null)[], lang: Lang, version: string = BENCH.version): string {
@@ -14,11 +14,10 @@ export function shareUrl(levels: readonly (number | null)[], lang: Lang, version
 
 export function shareText(result: Result, lang: Lang): string {
   const pct = formatPct(result.topPct)
-  const time = timeLine(lang, result.months, displacedQuarter(result.months))
   const tier = TIER[result.tier].name[lang]
   return lang === 'zh'
-    ? `我在 AI 時代是前 ${pct}%：${tier}。${time}\n你是前百分之幾？`
-    : `I rank in the top ${pct}% of the AI era: ${tier}. ${time}\nWhere do you rank?`
+    ? `我測出來是 AI 時代的前 ${pct}%（估計），等級是「${tier}」。\n你是前百分之幾？`
+    : `I came out in the top ${pct}% of the AI era (an estimate): ${tier}.\nWhere do you rank?`
 }
 
 export async function copy(text: string): Promise<boolean> {

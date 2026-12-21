@@ -3,7 +3,7 @@
  *
  * The questions describe behaviour relative to "today's frontier", and the frontier moves.
  * Every number that dates the questions lives in FRONTIER below, so a quarterly review
- * changes these values (and the version), not the wording of fifteen questions.
+ * changes these values (and the version), not the wording of the questions.
  * The review procedure is in FRONTIER.md at the repo root.
  */
 

@@ -20,6 +20,9 @@ export function Quiz({ lang, answers, onAnswer, onDone }: Props) {
   const firstOpen = answers.findIndex((a) => a === null)
   const [index, setIndex] = useState(firstOpen === -1 ? ITEMS.length - 1 : firstOpen)
   const timer = useRef<number | undefined>(undefined)
+  const heading = useRef<HTMLHeadingElement>(null)
+  // A blank sheet opens on the rules: they decide how to answer, so they come before question 1.
+  const [briefing, setBriefing] = useState(() => answers.every((a) => a === null))
   const total = ITEMS.length
   const q = ITEMS[index]
   const answered = answers[index] !== null
@@ -51,18 +54,33 @@ export function Quiz({ lang, answers, onAnswer, onDone }: Props) {
     } else go(index + 1)
   }, [allDone, answered, go, index, isLast, onDone])
 
+  // Each new question takes the focus, so a screen reader reads it and no option starts out focused.
   useEffect(() => {
+    if (!briefing) heading.current?.focus({ preventScroll: true })
+  }, [index, briefing])
+
+  useEffect(() => {
+    if (briefing) return
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
       const k = e.key.toLowerCase()
+      const el = document.activeElement
+      if (k === 'arrowdown' || k === 'arrowup') {
+        // Up and down walk the options, as in any radio group.
+        const options = [...document.querySelectorAll<HTMLButtonElement>('[role="radio"]')]
+        const at = options.indexOf(el as HTMLButtonElement)
+        const to = at === -1 ? (k === 'arrowdown' ? 0 : options.length - 1) : (at + (k === 'arrowdown' ? 1 : -1) + options.length) % options.length
+        e.preventDefault()
+        options[to]?.focus()
+        return
+      }
       const slot = k.length !== 1 ? -1 : '12345'.includes(k) ? Number(k) - 1 : 'abcde'.indexOf(k)
       if (slot >= 0 && slot < 5) {
         e.preventDefault()
         choose(slot)
       } else if (k === 'enter' || k === 'arrowright') {
-        // Let Enter activate a focused control (other than an answer) instead of being handled twice.
-        const el = document.activeElement
-        if (k === 'enter' && el instanceof HTMLButtonElement && el.getAttribute('role') !== 'radio') return
+        // Enter on a focused control does what that control does: on an answer, it picks that answer.
+        if (k === 'enter' && (el instanceof HTMLButtonElement || el instanceof HTMLAnchorElement)) return
         e.preventDefault()
         forward()
       } else if (k === 'arrowleft' || k === 'backspace') {
@@ -72,7 +90,7 @@ export function Quiz({ lang, answers, onAnswer, onDone }: Props) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [choose, forward, go, index])
+  }, [briefing, choose, forward, go, index])
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
@@ -102,6 +120,26 @@ export function Quiz({ lang, answers, onAnswer, onDone }: Props) {
       </button>
     )
   }
+
+  if (briefing)
+    return (
+      <main className="flow wrap pt-24 pb-16 lg:pt-36">
+        <h1 className="h2">{UI.rulesTitle[lang]}</h1>
+        <ol className="mt-10 grid gap-4 sm:grid-cols-2">
+          {UI.rules.map((r, i) => (
+            <li key={r.en}>
+              <Card className="flex h-full gap-5 p-6 sm:p-7">
+                <span className="figure pt-1">{i + 1}</span>
+                <span className="text-lg leading-[1.65]">{r[lang]}</span>
+              </Card>
+            </li>
+          ))}
+        </ol>
+        <button type="button" autoFocus onClick={() => setBriefing(false)} className="btn btn-primary btn-lg mt-10 max-sm:w-full">
+          {UI.rulesGo[lang]}
+        </button>
+      </main>
+    )
 
   return (
     <main className="flow wrap grid gap-6 pt-2 pb-12 lg:grid-cols-12 lg:gap-12 lg:pt-12">
@@ -150,13 +188,13 @@ export function Quiz({ lang, answers, onAnswer, onDone }: Props) {
           <p className="label">
             {isKnowledge(q) ? UI.knowledgeLabel[lang] : DIM_NAME[q.dim][lang]}
           </p>
-          <h1 id="question" className="mt-4 text-[1.625rem] leading-[1.35] font-medium tracking-[-0.01em] text-pretty sm:text-[2.125rem] xl:text-[2.5rem] xl:leading-[1.28]">
+          <h1 id="question" ref={heading} tabIndex={-1} className="mt-4 outline-none text-[1.625rem] leading-[1.35] font-medium tracking-[-0.01em] text-pretty sm:text-[2.125rem] xl:text-[2.5rem] xl:leading-[1.28]">
             {q.q[lang]}
           </h1>
 
           <div role="radiogroup" aria-labelledby="question" className="mt-8 space-y-2.5 sm:mt-10">
             {q.order.map((level, slot) => (
-              <button key={level} type="button" role="radio" aria-checked={answers[index] === level} onClick={() => choose(slot)} className="option">
+              <button key={`${q.id}-${slot}`} type="button" role="radio" aria-checked={answers[index] === level} onClick={() => choose(slot)} className="option">
                 <span className="key">{LETTERS[slot]}</span>
                 <span className="pt-px text-[1.0625rem] leading-[1.55]">{q.options[level][lang]}</span>
               </button>

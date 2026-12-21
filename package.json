@@ -31,5 +31,8 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/KH95314/ai-one-percent.git"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

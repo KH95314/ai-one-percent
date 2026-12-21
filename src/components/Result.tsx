@@ -6,6 +6,9 @@ import { BENCH, MIN_SAMPLE, isStale, reviewAgeDays } from '../lib/bench'
 import { CALIBRATED, CALIBRATION, RANK, computeResult, displacedQuarter, formatPct } from '../lib/scoring'
 import { Consent } from './Consent'
 import { copy, shareText, shareUrl } from '../lib/share'
+
+/** Where the test lives, as printed on the card: host and path, no trailing slash. */
+const siteLabel = () => (window.location.host + window.location.pathname).replace(/\/(index\.html)?$/, '')
 import { LogChart } from './LogChart'
 import { Radar } from './Radar'
 import { Bar, Card, Pill } from './ui'
@@ -67,7 +70,7 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
 
   useEffect(() => {
     let live = true
-    renderCard(result, lang, window.location.host).then((c) => live && setPreview(c.toDataURL('image/png')))
+    renderCard(result, lang, siteLabel()).then((c) => live && setPreview(c.toDataURL('image/png')))
     return () => {
       live = false
     }
@@ -77,7 +80,7 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
 
   const onDownload = async () => {
     flash('png', UI.rendering[lang])
-    const canvas = await renderCard(result, lang, window.location.host)
+    const canvas = await renderCard(result, lang, siteLabel())
     await downloadCanvas(canvas, `ai-one-percent-top-${pct}.png`)
     flash('png', UI.downloaded[lang])
   }
@@ -134,6 +137,7 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
               {UI.composite[lang]} {result.composite.toFixed(1)} / 100
             </Pill>
           </p>
+          <p className="text-muted mt-4 text-sm leading-[1.6]">{UI.estimateNote[lang]}</p>
         </div>
 
         <Card className="p-7 sm:p-8 lg:col-span-5">
@@ -199,7 +203,9 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
             {UI.knowledgeTitle[lang]}{' '}
             <span className="text-muted">{fill(UI.knowledgeScore[lang], { n: result.knowledge.right, total: KNOWLEDGE.length })}</span>
           </h2>
-          <p className="text-soft mt-4 max-w-[40em] leading-[1.7]">{UI.knowledgeSub[lang]}</p>
+          <p className="text-soft mt-4 max-w-[40em] leading-[1.7]">{shared ? UI.sharedKnowledge[lang] : UI.knowledgeSub[lang]}</p>
+          {/* Someone else's report never shows the questions, the answer key or what they got wrong. */}
+          {!shared && (
           <ol className="border-line mt-10 border-t">
             {KNOWLEDGE.map((k, i) => {
               const mark = result.knowledge!.marks[i]
@@ -231,9 +237,24 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
               )
             })}
           </ol>
+          )}
         </section>
       )}
 
+      {shared && (
+        <section className="wrap pt-24 lg:pt-32">
+          <Card className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6 p-8 sm:p-12">
+            <h2 className="h2">{UI.sharedCta[lang]}</h2>
+            <button type="button" onClick={onRetake} className="btn btn-primary btn-lg max-sm:w-full">
+              {UI.takeOwn[lang]}
+            </button>
+          </Card>
+        </section>
+      )}
+
+      {/* The diagnosis, plan and share block speak to the person who answered: not shown on a shared report. */}
+      {!shared && (
+      <>
       {/* Diagnosis */}
       <section className="wrap grid gap-10 pt-24 lg:grid-cols-12 lg:gap-12 lg:pt-32">
         <div className="lg:col-span-7">
@@ -279,7 +300,7 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
         <h2 className="h2">{UI.shareTitle[lang]}</h2>
         <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="border-line bg-surface aspect-[1200/630] w-full overflow-hidden rounded-[20px] border lg:col-span-7">
-            {preview && <img src={preview} alt={`${UI.reportTitle[lang]}：${UI.top[lang]} ${pct}%，${tier.name[lang]}`} className="h-full w-full" />}
+            {preview && <img src={preview} alt={lang === 'zh' ? `${UI.reportTitle[lang]}：${UI.top[lang]} ${pct}%，${tier.name[lang]}` : `${UI.reportTitle[lang]}: ${UI.top[lang]} ${pct}%, ${tier.name[lang]}`} className="h-full w-full" />}
           </div>
           <div className="lg:col-span-5">
             <p className="text-lg leading-[1.7] whitespace-pre-line select-all">{text}</p>
@@ -300,6 +321,8 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
           </div>
         </div>
       </section>
+      </>
+      )}
 
       <section className="wrap pt-24">
         <details className="border-line border-y py-5">
@@ -316,9 +339,11 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
           <Consent lang={lang} className="text-soft mt-4" />
           <p className="text-soft mt-3 max-w-[56em] leading-[1.8]">{UI.inspired[lang]}</p>
         </details>
-        <button type="button" onClick={onRetake} className="btn btn-secondary mt-8">
-          {shared ? UI.takeOwn[lang] : UI.retake[lang]}
-        </button>
+        {!shared && (
+          <button type="button" onClick={onRetake} className="btn btn-secondary mt-8">
+            {UI.retake[lang]}
+          </button>
+        )}
       </section>
     </main>
   )

@@ -86,7 +86,7 @@ export async function renderCard(result: Result, lang: Lang, host: string): Prom
   ctx.textAlign = 'right'
   ctx.fillStyle = C.muted
   ctx.font = `400 17px ${MONO}`
-  ctx.fillText(new Date().toISOString().slice(0, 10), R, 77)
+  ctx.fillText(new Date().toLocaleDateString('sv-SE'), R, 77)
   ctx.textAlign = 'left'
 
   // The score

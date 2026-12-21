@@ -1,4 +1,4 @@
-import { BENCH } from '../lib/bench'
+import { BENCH, REPO_URL } from '../lib/bench'
 import { DIM_DESC, DIM_NAME, TIER, UI, fill, timeLine } from '../lib/copy'
 import { Consent } from './Consent'
 import { DIMS, type Lang } from '../lib/questions'
@@ -177,10 +177,10 @@ export function Intro({ lang, hasProgress, hasResult, onStart, onDesignSystem }:
         <div className="wrap">
           <div>
           <h2 className="h2">{UI.closeHead[lang]}</h2>
-          <ul className="mt-10 grid gap-4 md:grid-cols-3">
+          <ul className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {UI.rules.map((r) => (
               <li key={r.en}>
-                <Card className="h-full min-h-44 p-8 text-xl leading-[1.6]">{r[lang]}</Card>
+                <Card className="h-full p-7 text-lg leading-[1.65]">{r[lang]}</Card>
               </li>
             ))}
           </ul>
@@ -196,9 +196,14 @@ export function Intro({ lang, hasProgress, hasResult, onStart, onDesignSystem }:
             <p className="max-w-[56em] leading-[1.7]">
               {[UI.inspired[lang], fill(UI.edition[lang], { v: BENCH.version, d: BENCH.reviewedAt }) + (lang === 'zh' ? '。' : '.')].join(lang === 'zh' ? '' : ' ')}
             </p>
-            <button type="button" onClick={onDesignSystem} className="link min-h-11">
-              {UI.designSystem[lang]}
-            </button>
+            <span className="flex items-center gap-6">
+              <a href={REPO_URL} target="_blank" rel="noreferrer" className="link inline-flex min-h-11 items-center">
+                {UI.source[lang]}
+              </a>
+              <button type="button" onClick={onDesignSystem} className="link min-h-11">
+                {UI.designSystem[lang]}
+              </button>
+            </span>
           </div>
         </div>
       </footer>

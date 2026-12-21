@@ -46,7 +46,7 @@ export function LogChart({ lang, topPct, height }: { lang: Lang; topPct?: number
   return (
     <div ref={ref} className="w-full">
       {w > 0 && (
-        <svg width={w} height={h} role="img" aria-label={topPct === undefined ? UI.scaleCaption[lang] : `${UI.curveTitle[lang]}：${label}`} className="block">
+        <svg width={w} height={h} role="img" aria-label={topPct === undefined ? UI.scaleCaption[lang] : `${UI.curveTitle[lang]}${lang === 'zh' ? '：' : ': '}${label}`} className="block">
           <defs>
             <linearGradient id={`${id}a`} x1="0" x2="0" y1="0" y2="1">
               <stop offset="0" stopColor="#fff" stopOpacity="0.14" />

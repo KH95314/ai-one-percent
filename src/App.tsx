@@ -4,7 +4,7 @@ import { Intro } from './components/Intro'
 import { Quiz } from './components/Quiz'
 import { Result } from './components/Result'
 import { BENCH, REPO_URL } from './lib/bench'
-import { UI, headlineOneLine } from './lib/copy'
+import { UI } from './lib/copy'
 import { ITEMS, type Lang, type Level } from './lib/questions'
 import { decodeAnswers, encodeAnswers, fromEarlier } from './lib/scoring'
 import { store } from './lib/storage'
@@ -45,7 +45,9 @@ function initialLang(): Lang {
   const fromUrl = new URLSearchParams(window.location.search).get('lang')
   if (fromUrl === 'en' || fromUrl === 'zh') return fromUrl
   const stored = store.get(STORE.lang)
-  return stored === 'en' ? 'en' : 'zh'
+  if (stored === 'en' || stored === 'zh') return stored
+  // First visit: follow the browser. Chinese readers get Chinese, everyone else English.
+  return (navigator.language ?? '').toLowerCase().startsWith('zh') ? 'zh' : 'en'
 }
 
 function setQuery(r: string | null, version: string = BENCH.version) {
@@ -85,9 +87,15 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en'
-    document.title = `${UI.title[lang]}｜${headlineOneLine(lang)}`
-    store.set(STORE.lang, lang)
+    document.title = `${UI.title[lang]}${lang === 'zh' ? '｜' : ' | '}${UI.tagline[lang]}`
   }, [lang])
+
+  // Only a choice the visitor made is remembered: a link's ?lang= must not change their preference.
+  const switchLang = () => {
+    const next: Lang = lang === 'zh' ? 'en' : 'zh'
+    store.set(STORE.lang, next)
+    setLang(next)
+  }
 
   useEffect(() => {
     store.set(STORE.answers, JSON.stringify(answers))
@@ -155,7 +163,7 @@ export default function App() {
             <span aria-hidden className="bg-accent h-3 w-3 flex-none rounded-full" />
             <span className="truncate text-[1.0625rem] font-medium">{UI.title[lang]}</span>
           </button>
-          <button type="button" onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')} aria-label={UI.langLabel[lang]} className="btn btn-secondary flex-none !px-4">
+          <button type="button" onClick={switchLang} aria-label={UI.langLabel[lang]} className="btn btn-secondary flex-none !px-4">
             {UI.lang[lang]}
           </button>
         </div>
