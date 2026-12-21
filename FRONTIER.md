@@ -20,7 +20,7 @@ The page warns visitors once an edition goes `BENCH.reviewEveryDays` (120) days 
 | Top-1% gate (the three behaviours it requires) | `src/lib/scoring.ts` → `meetsOnePct` | when those behaviours became ordinary |
 | Time-displacement anchors | `src/lib/scoring.ts` → `MONTH_ANCHORS` | when "the mainstream" moved |
 
-`FRONTIER` today (2026.12):
+`FRONTIER` today (2026.12.2):
 
 | Key | Value | Question | What it stands for |
 | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ The page warns visitors once an edition goes `BENCH.reviewEveryDays` (120) days 
 | `driftMinutes` | 40 | giveup | A run long enough that killing it should feel costly |
 | `fleet` | 3 | parallel | Where running a fleet of agents starts (level 3); also the top-1% gate |
 | `swarm` | 10 | parallel | A swarm (level 4) |
-| `spend` | $20 / $200 / $2,000 | spend | One basic plan / the top of casual use / serious spend |
+| `spend` | $60 / $150 / $1,500 | spend | Casual use / the start of serious use / heavy spend; set between the common plan prices ($20, $100, $200), never on them |
 | `lookbackMonths` | 18 | multiple | How far back the output comparison reaches |
 
 ## The quarterly review
@@ -57,7 +57,7 @@ The page warns visitors once an edition goes `BENCH.reviewEveryDays` (120) days 
    context handling and attack names all change). Replace a question that over 90% get right
    with a harder one from the same area, and keep the right answer in a different slot from
    question to question. Changing a question or its key needs a new edition.
-6. **Bump the edition.** Set `BENCH.version` to the new `YYYY.MM` and `BENCH.reviewedAt` to today.
+6. **Bump the edition.** Set `BENCH.version` to the new `YYYY.MM` (a second edition in the same month adds `.2`, `.3`, …) and `BENCH.reviewedAt` to today.
    Answers collected under the old edition are not mixed into the new calibration; the new
    edition starts on the hand-set model (or the old anchors, copied by hand, if little moved)
    until it has enough answers.

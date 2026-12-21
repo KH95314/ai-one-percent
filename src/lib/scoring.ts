@@ -21,11 +21,12 @@ const WEAKEST_LINK = 0.25
 export const KNOWLEDGE_WEIGHT = 0.15
 /**
  * Points per knowledge answer. "Not sure" earns what a blind guess among four earns on average,
- * so in knowledge points guessing gains nothing. (The overclaim deduction counts right answers,
- * so a lucky guess can still clear it.)
+ * so guessing gains nothing. The overclaim check counts it the same way: a quarter of a right
+ * answer (UNSURE_COUNTS_AS).
  */
 export const KNOWLEDGE_POINTS = { right: 100, unsure: 25, wrong: 0 } as const
 export type Mark = keyof typeof KNOWLEDGE_POINTS
+export const UNSURE_COUNTS_AS = KNOWLEDGE_POINTS.unsure / KNOWLEDGE_POINTS.right
 
 export const markFor = (index: number, answer: number): Mark =>
   answer === KNOWLEDGE[index].correct ? 'right' : answer === UNSURE ? 'unsure' : 'wrong'
@@ -153,6 +154,17 @@ const PCT_ANCHORS = CALIBRATED ? CAL.anchors! : MODEL_PCT_ANCHORS
 export const scoreToTopPct = (score: number) => interpolate(PCT_ANCHORS, score, true)
 export const modelTopPct = (score: number) => interpolate(MODEL_PCT_ANCHORS, score, true)
 export const scoreToMonths = (score: number) => Math.round(interpolate(MONTH_ANCHORS, score, false))
+/** The lowest composite that reaches `pct` (scoreToTopPct falls as the score rises). */
+export function scoreAtPct(pct: number): number {
+  let lo = 0
+  let hi = 100
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2
+    if (scoreToTopPct(mid) > pct) lo = mid
+    else hi = mid
+  }
+  return hi
+}
 
 export function tierFor(topPct: number): TierId {
   if (topPct > 50) return 'spectator'
@@ -228,7 +240,8 @@ export function computeResult(levels: Sheet): Result {
   }
   // Reported practice well ahead of what the person can explain.
   const ahead = Math.min(1, Math.max(0, (weighted - OVERCLAIM_FROM) / (OVERCLAIM_FULL - OVERCLAIM_FROM)))
-  const penalty = knowledge && knowledge.right < KNOWLEDGE.length / 2 ? OVERCLAIM_MAX * ahead : 0
+  const knownCount = knowledge ? knowledge.right + UNSURE_COUNTS_AS * knowledge.marks.filter((m) => m === 'unsure').length : 0
+  const penalty = knowledge && knownCount < KNOWLEDGE.length / 2 ? OVERCLAIM_MAX * ahead : 0
   if (penalty >= 1) flags.push('overclaim')
 
   const base = knowledge ? (1 - KNOWLEDGE_WEIGHT) * behaviour + KNOWLEDGE_WEIGHT * knowledge.score : behaviour
@@ -239,6 +252,11 @@ export function computeResult(levels: Sheet): Result {
   if (gatedOne) topPct = ONE_PCT_GATE_PCT
   const gated = topPct < FRONTIER_GATE_PCT && at('source') < 4
   if (gated) topPct = FRONTIER_GATE_PCT
+  // The time line must not claim more than the gate allows: a gated result is placed in time as
+  // the score that sits exactly at the gate.
+  let months = scoreToMonths(composite)
+  if (gatedOne) months = Math.min(months, scoreToMonths(scoreAtPct(ONE_PCT_GATE_PCT)))
+  if (gated) months = Math.min(months, scoreToMonths(scoreAtPct(FRONTIER_GATE_PCT)))
 
   return {
     dims,
@@ -250,7 +268,7 @@ export function computeResult(levels: Sheet): Result {
     topPct,
     tier: tierFor(topPct),
     band: bandFor(topPct),
-    months: scoreToMonths(composite),
+    months,
     flags,
     weakest,
     strongest,

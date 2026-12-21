@@ -13,8 +13,11 @@ export const REPO_URL = 'https://github.com/KH95314/ai-one-percent'
 export const SITE_URL = 'https://kh95314.github.io/ai-one-percent/'
 
 export const BENCH = {
-  /** YYYY.MM. Bump on every review that changes FRONTIER, an option, or the scoring. */
-  version: '2026.12',
+  /**
+   * YYYY.MM, the month of the review, plus .N for a second edition in the same month.
+   * Bump on every change to FRONTIER, an option, or the scoring.
+   */
+  version: '2026.12.2',
   /** The day FRONTIER was last checked against the real frontier. */
   reviewedAt: '2026-12-20',
   /** After this many days without a review the page says the edition may be out of date. */
@@ -47,8 +50,12 @@ export const FRONTIER = {
   /** Agents at once: a fleet starts here (level 3); a swarm starts at `swarm` (level 4) (question: parallel). */
   fleet: 3,
   swarm: 10,
-  /** US dollars a month: one basic subscription, the top of casual use, serious spend (question: spend). */
-  spend: { basic: 20, mid: 200, high: 2000 },
+  /**
+   * US dollars a month: casual use, the start of serious use, heavy spend (question: spend).
+   * Boundaries sit between the common plan prices ($20, $100, $200), never on them, so a few
+   * dollars either side of a plan never changes the answer.
+   */
+  spend: { basic: 60, mid: 150, high: 1500 },
   /** How far back "the same week" is compared (question: multiple). */
   lookbackMonths: 18,
 } as const

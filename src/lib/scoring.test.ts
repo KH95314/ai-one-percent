@@ -20,6 +20,8 @@ import {
   KNOWLEDGE_WEIGHT,
   ONE_PCT_GATE_PCT,
   meetsOnePct,
+  scoreAtPct,
+  scoreToMonths,
   tierFor,
 } from './scoring'
 
@@ -225,6 +227,25 @@ describe('knowledge check', () => {
         expect(computeResult(sheet(level, right + 1)).topPct).toBeLessThanOrEqual(computeResult(sheet(level, right)).topPct)
   })
 
+  it('never gives the length of an answer away: the right one is rarely the shortest or longest', () => {
+    for (const lang of ['zh', 'en'] as const) {
+      const tells = KNOWLEDGE.filter((k) => {
+        const lengths = k.options.slice(0, 4).map((o) => o[lang].length)
+        const mine = lengths[k.correct]
+        const others = lengths.filter((_, i) => i !== k.correct)
+        return mine < Math.min(...others) || mine > Math.max(...others)
+      })
+      expect(tells.map((k) => k.id), lang).toHaveLength(0)
+    }
+  })
+
+  it('treats "not sure" no worse than guessing in the overclaim check', () => {
+    // Two right and three "not sure" is worth 2.75 right answers on average: not an overclaim.
+    const honest = [...QUESTIONS.map(() => 3), ...KNOWLEDGE.map((k, i) => (i < 2 ? k.correct : UNSURE))]
+    expect(computeResult(honest).flags).not.toContain('overclaim')
+    expect(computeResult(honest).composite).toBeGreaterThan(computeResult(sheet(3, 2)).composite)
+  })
+
   it('deducts points when reported practice runs ahead of knowledge', () => {
     const over = computeResult(sheet(3, 2))
     expect(over.flags).toContain('overclaim')
@@ -290,10 +311,16 @@ describe('knowledge check', () => {
       expect(r.gatedOne).toBe(true)
       expect(r.topPct).toBe(ONE_PCT_GATE_PCT)
       expect(r.band).toBe('linear')
+      // The time line claims no more than the gate allows.
+      expect(r.months).toBeLessThanOrEqual(scoreToMonths(scoreAtPct(ONE_PCT_GATE_PCT)))
     }
     // One agent at a time is enough when the recurring work is delivered end to end.
     expect(computeResult(sheet(4, 5, { parallel: 2, security: 4 })).gatedOne).toBe(false)
     expect(computeResult(sheet(1, 2)).gatedOne).toBe(false)
+    // Found in review: maximum practice with unchanged output was gated yet shown as months ahead.
+    const codex = computeResult(decodeAnswers('4444444444444404412301')!)
+    expect(codex.gatedOne).toBe(true)
+    expect(codex.months).toBeLessThanOrEqual(scoreToMonths(scoreAtPct(ONE_PCT_GATE_PCT)))
   })
 
   it.skipIf(CALIBRATED)('places full-sheet personas in the intended tiers', () => {
@@ -394,10 +421,18 @@ describe('calibration anchors', () => {
 })
 
 describe('edition and frontier', () => {
+  it('keeps every spend boundary away from the common plan prices', () => {
+    const { basic, mid, high } = FRONTIER.spend
+    const level = (usd: number) => (usd === 0 ? 0 : usd <= basic ? 1 : usd < mid ? 2 : usd <= high ? 3 : 4)
+    // $20 and $21 were once a whole level apart; a few dollars round any plan must not matter.
+    expect(level(21)).toBe(level(20))
+    for (const plan of [20, 100, 200]) expect(level(plan + 10), `$${plan}`).toBe(level(plan - 10))
+  })
+
   it('names the edition and review date in the expected formats', () => {
-    expect(BENCH.version).toMatch(/^\d{4}\.\d{2}$/)
+    expect(BENCH.version).toMatch(/^\d{4}\.(0[1-9]|1[0-2])(\.\d+)?$/)
     expect(Number.isNaN(new Date(BENCH.reviewedAt).getTime())).toBe(false)
-    expect(BENCH.reviewedAt.slice(0, 7).replace('-', '.')).toBe(BENCH.version)
+    expect(BENCH.reviewedAt.slice(0, 7).replace('-', '.')).toBe(BENCH.version.slice(0, 7))
   })
 
   it('flags an edition that has gone unreviewed too long', () => {
@@ -432,7 +467,7 @@ describe('edition and frontier', () => {
   })
 
   it('keeps calibration.json well formed', () => {
-    expect(calibration.version).toMatch(/^\d{4}\.\d{2}$/)
+    expect(calibration.version).toMatch(/^\d{4}\.\d{2}(\.\d+)?$/)
     expect(calibration.sampleShare).toBeGreaterThan(0)
     expect(calibration.sampleShare).toBeLessThanOrEqual(1)
     const anchors = calibration.anchors as [number, number][] | null

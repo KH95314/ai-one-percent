@@ -63,7 +63,7 @@ criteria written before the work starts, and at least double the output shipped 
   so wherever the number appears.
 - **Answers are self-reported.** The knowledge check and the consistency checks catch some
   overclaiming, not all of it.
-- **The frontier moves.** Questions belong to a dated edition (`2026.12` today) and are reviewed
+- **The frontier moves.** Questions belong to a dated edition (`2026.12.2` today) and are reviewed
   every quarter. The page warns when an edition is overdue. See [FRONTIER.md](FRONTIER.md).
 
 ## Privacy
@@ -134,11 +134,12 @@ pass review. To suggest a question without writing code, open an issue with the
 - Composite = 85% behaviour + 15% knowledge.
 - Top-1% gate: a result enters the top 1% only with whole work handed to agents (3 or more in parallel, or the main recurring work delivered end to end), acceptance criteria written before work starts, and at least double the output shipped before; otherwise it stops at the top 1.1%. Sources are in the comment on `ONE_PCT_GATE_PCT` in `src/lib/scoring.ts`.
 - A claim that another answer contradicts (many agents on $0 of spend, many agents with permissions wide open, five times the output with nothing to check it against) is not credited above level 2. Nothing is subtracted, so improving any answer can never lower the score; a test checks this on random answer sheets.
-- Up to 5 points come off when reported practice runs far ahead of the knowledge check (fewer than half right). The deduction grows gradually with the reported practice.
-- A test fails if always picking the longest (or shortest) option lands inside the top 5%.
+- Up to 5 points come off when reported practice runs far ahead of the knowledge check (fewer than half right, with each "I'm not sure" counted as a quarter of a right answer, so admitting it never costs more than guessing). The deduction grows gradually with the reported practice.
+- A test fails if always picking the longest (or shortest) option lands inside the top 5%, or if the right knowledge answer is the shortest or longest of its four.
+- Spend brackets ($60 / $150 / $1,500 a month) sit between the common plan prices, so a few dollars either side of a plan never changes the answer.
 - The composite is converted to "top X%" on a log scale. Until `calibration.json` holds anchors for the current edition, the hand-set anchors in `scoring.ts` are used.
-- A result cannot go below the top 0.002% without the early-access answer.
-- A result is shared as `?r=` followed by 22 characters, one per question (15- and 20-digit links from earlier question sets still open; questions they lack are not scored) plus `v=` with the edition, so a link reproduces the report with no backend and says when it was answered on an older edition.
+- A result cannot go below the top 0.002% without the early-access answer. The illustrative time line never runs ahead of a gate: a gated result is placed in time as the score that sits at the gate.
+- A result is shared as `?r=` followed by 22 characters, one per question (15- and 20-digit links from earlier question sets still open; questions they lack are not scored) plus `v=` with the edition, so a link reproduces the report with no backend and says when it was answered on an older edition. Editions are `YYYY.MM`, with `.2`, `.3`… for a second edition in the same month.
 
 ### Project layout
 
