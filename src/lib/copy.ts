@@ -19,6 +19,8 @@ export const UI = {
   startMeta: { zh: `${NT} 題，約 6 分鐘，不需註冊`, en: `${NT} questions, about 6 minutes, no sign-up` },
   rulesTitle: { zh: '作答前，先看這四點', en: 'Four things before you begin' },
   rulesGo: { zh: '了解，開始第 1 題', en: 'Got it, start question 1' },
+  rulesResume: { zh: '了解，繼續第 {n} 題', en: 'Got it, continue at question {n}' },
+  rulesShort: { zh: '作答規則', en: 'Rules' },
   rules: [
     { zh: '依照過去 30 天的實際情況作答，不是你打算怎麼做。', en: 'Answer for the last 30 days as they were, not as you plan to work.' },
     { zh: '選項順序是打亂的，最長的不一定最好。', en: 'Options are shuffled. The longest one is not always the best.' },

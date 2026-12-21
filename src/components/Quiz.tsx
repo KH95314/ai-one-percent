@@ -22,8 +22,9 @@ export function Quiz({ lang, answers, onAnswer, onDone }: Props) {
   const timer = useRef<number | undefined>(undefined)
   const heading = useRef<HTMLHeadingElement>(null)
   const finishButton = useRef<HTMLButtonElement>(null)
-  // A blank sheet opens on the rules: they decide how to answer, so they come before question 1.
-  const [briefing, setBriefing] = useState(() => answers.every((a) => a === null))
+  // The quiz opens on the rules, also when resuming: they decide how to answer. They stay in view
+  // after that, under the buttons.
+  const [briefing, setBriefing] = useState(() => answers.some((a) => a === null))
   const total = ITEMS.length
   const q = ITEMS[index]
   const answered = answers[index] !== null
@@ -141,7 +142,7 @@ export function Quiz({ lang, answers, onAnswer, onDone }: Props) {
           ))}
         </ol>
         <button type="button" autoFocus onClick={() => setBriefing(false)} className="btn btn-primary btn-lg mt-10 max-sm:w-full">
-          {UI.rulesGo[lang]}
+          {doneCount === 0 ? UI.rulesGo[lang] : fill(UI.rulesResume[lang], { n: index + 1 })}
         </button>
       </main>
     )
@@ -196,6 +197,8 @@ export function Quiz({ lang, answers, onAnswer, onDone }: Props) {
           <h1 id="question" ref={heading} tabIndex={-1} className="mt-4 outline-none text-[1.625rem] leading-[1.35] font-medium tracking-[-0.01em] text-pretty sm:text-[2.125rem] xl:text-[2.5rem] xl:leading-[1.28]">
             {q.q[lang]}
           </h1>
+          {/* The rule that matters on these five, where it is needed. */}
+          {isKnowledge(q) && <p className="text-soft mt-4 leading-[1.6]">{UI.rules[3][lang]}</p>}
 
           <div role="radiogroup" aria-labelledby="question" className="mt-8 space-y-2.5 sm:mt-10">
             {q.order.map((level, slot) => (
@@ -217,6 +220,17 @@ export function Quiz({ lang, answers, onAnswer, onDone }: Props) {
         </footer>
         {/* Before anything is sent: the notice and the way out sit beside the button that sends. */}
         {isLast && <Consent lang={lang} className="text-muted mt-6 text-sm" />}
+        {/* The rules stay in view; on the knowledge questions the one that matters sits under the question. */}
+        {!isKnowledge(q) && (
+          <div className="border-line mt-10 border-t pt-5">
+            <span className="label">{UI.rulesShort[lang]}</span>
+            <ol className="text-muted mt-3 list-decimal space-y-1.5 ps-5 text-sm leading-[1.6]">
+              {UI.rules.slice(0, 3).map((r) => (
+                <li key={r.en}>{r[lang]}</li>
+              ))}
+            </ol>
+          </div>
+        )}
       </div>
     </main>
   )
