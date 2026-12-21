@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- The link-preview image for one tier in one language, 1200 x 630.
+     scripts/share-pages.ts prints the URL for each; screenshot it to public/s/<tier>-<lang>.png.
+     Parameters: name, rank, range, brand, ask, t (0 to 1 along the curve). -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..600&family=DM+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      * { margin: 0; box-sizing: border-box; }
+      body { width: 1200px; height: 630px; background: #0d060b; color: #fff; font-family: "Instrument Sans", "Noto Sans TC", sans-serif; position: relative; overflow: hidden; }
+      .brand { position: absolute; left: 72px; top: 60px; display: flex; align-items: center; gap: 14px; font-size: 24px; font-weight: 500; }
+      .dot { width: 14px; height: 14px; border-radius: 50%; background: #ff488b; }
+      .pills { position: absolute; left: 72px; top: 170px; display: flex; gap: 12px; font-size: 24px; font-weight: 500; }
+      .pills span { padding: 8px 20px; border: 1.5px solid rgb(255 255 255 / 0.25); border-radius: 999px; color: #d6ced3; }
+      .pills span:first-child { border-color: #ff488b; color: #ff488b; }
+      h1 { position: absolute; left: 72px; top: 248px; width: 640px; font-size: 88px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
+      .ask { position: absolute; left: 72px; bottom: 60px; font-size: 32px; color: #d6ced3; }
+      svg { position: absolute; right: 0; bottom: 0; }
+    </style>
+  </head>
+  <body>
+    <div class="brand"><span class="dot"></span><span id="brand"></span></div>
+    <div class="pills"><span id="rank"></span><span id="range"></span></div>
+    <h1 id="name"></h1>
+    <p class="ask" id="ask"></p>
+    <svg width="520" height="630" viewBox="0 0 520 630" fill="none">
+      <defs>
+        <linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
+      </defs>
+      <path d="M0 560 C200 556 370 470 480 90 L480 630 L0 630Z" fill="url(#g)" />
+      <path d="M0 560 C200 556 370 470 480 90" stroke="#fff" stroke-width="3" stroke-linecap="round" />
+      <line id="rule" y1="60" y2="630" stroke="#ff488b" stroke-width="2" />
+      <circle id="mark" r="11" fill="#ff488b" stroke="#0d060b" stroke-width="5" />
+    </svg>
+    <script>
+      const q = new URLSearchParams(location.search)
+      for (const id of ['brand', 'rank', 'range', 'name', 'ask']) document.getElementById(id).textContent = q.get(id) ?? ''
+      document.documentElement.lang = q.get('lang') === 'en' ? 'en' : 'zh-Hant'
+      // A point on the curve above: the cubic from (0,560) through (200,556) and (370,470) to (480,90).
+      const t = Number(q.get('t') ?? 0.5)
+      const b = (a, c, d, e) => (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * c + 3 * (1 - t) * t ** 2 * d + t ** 3 * e
+      const x = b(0, 200, 370, 480)
+      const y = b(560, 556, 470, 90)
+      document.getElementById('rule').setAttribute('x1', x)
+      document.getElementById('rule').setAttribute('x2', x)
+      document.getElementById('mark').setAttribute('cx', x)
+      document.getElementById('mark').setAttribute('cy', y)
+    </script>
+  </body>
+</html>

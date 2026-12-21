@@ -85,6 +85,28 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
     flash('png', UI.downloaded[lang])
   }
 
+  // Phones and some desktops can hand the card itself to any app: the image, the text and the link.
+  const cardFile = async () => {
+    const canvas = await renderCard(result, lang, siteLabel())
+    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'))
+    return blob && new File([blob], `ai-one-percent-top-${pct}.png`, { type: 'image/png' })
+  }
+  const canShareFiles = useMemo(() => {
+    try {
+      return !!navigator.canShare?.({ files: [new File([''], 'card.png', { type: 'image/png' })] })
+    } catch {
+      return false
+    }
+  }, [])
+  const onShare = async () => {
+    try {
+      const file = await cardFile()
+      await navigator.share({ text, url, ...(file ? { files: [file] } : {}) })
+    } catch {
+      /* closed without sharing: nothing to report */
+    }
+  }
+
   const label = (key: string, base: string) => (notice?.key === key ? notice.msg : base)
   const numSize = pct.length > 4 ? 'text-[4.5rem] sm:text-[7rem] xl:text-[9rem]' : 'text-[6rem] sm:text-[9rem] xl:text-[12rem]'
   const notes = [...result.flags.map((f) => FLAG[f][lang]), ...(result.gatedOne ? [GATED_ONE_NOTE[lang]] : []), ...(result.gated ? [GATED_NOTE[lang]] : [])]
@@ -305,7 +327,12 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
           <div className="lg:col-span-5">
             <p className="text-lg leading-[1.7] whitespace-pre-line select-all">{text}</p>
             <div className="mt-7 flex flex-wrap gap-2.5" aria-live="polite">
-              <button type="button" className="btn btn-primary max-sm:w-full" onClick={onDownload}>
+              {canShareFiles && (
+                <button type="button" className="btn btn-primary max-sm:w-full" onClick={onShare}>
+                  {UI.shareNative[lang]}
+                </button>
+              )}
+              <button type="button" className={`btn max-sm:w-full ${canShareFiles ? 'btn-secondary' : 'btn-primary'}`} onClick={onDownload}>
                 {label('png', UI.downloadPng[lang])}
               </button>
               <button type="button" className="btn btn-secondary max-sm:w-full" onClick={() => onCopy('text', `${text}\n${url}`)}>
@@ -316,6 +343,12 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
               </button>
               <a className="btn btn-secondary max-sm:w-full" target="_blank" rel="noreferrer" href={`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`}>
                 {UI.shareX[lang]}
+              </a>
+              <a className="btn btn-secondary max-sm:w-full" target="_blank" rel="noreferrer" href={`https://www.threads.net/intent/post?text=${encodeURIComponent(`${text}\n${url}`)}`}>
+                {UI.shareThreads[lang]}
+              </a>
+              <a className="btn btn-secondary max-sm:w-full" target="_blank" rel="noreferrer" href={`https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`}>
+                {UI.shareLine[lang]}
               </a>
             </div>
           </div>

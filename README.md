@@ -63,6 +63,7 @@ to pass review.
 | `src/lib/calibration.json` | Percentile anchors measured on real answers, written by `scripts/calibrate.ts` (empty until calibrated) |
 | `src/lib/telemetry.ts` | Anonymous answer submission for calibration; off unless configured, with opt-out |
 | `scripts/calibrate.ts` | Calibration and item-quality report |
+| `scripts/share-pages.ts` | Writes one small page per tier and language into the build, so a shared link previews with that tier's image (`public/s/`), plus the English entry page `/en/` |
 | `supabase/migrations/` | The insert-only `responses` table |
 | `src/components/ui.tsx` | Design-system primitives: Card, Pill, Bar |
 | `src/index.css` | Design tokens (color, type) and the panel, button, option and motion styles |

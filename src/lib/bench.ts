@@ -9,6 +9,8 @@
 
 /** Where the source lives; linked from the page footer. */
 export const REPO_URL = 'https://github.com/KH95314/ai-one-percent'
+/** Where the test is published, with a trailing slash. Link previews need absolute addresses. */
+export const SITE_URL = 'https://kh95314.github.io/ai-one-percent/'
 
 export const BENCH = {
   /** YYYY.MM. Bump on every review that changes FRONTIER, an option, or the scoring. */
