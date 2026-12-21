@@ -1,6 +1,6 @@
-# AI Percentile Benchmark
+# The AI 1% Test
 
-**Take it: https://kh95314.github.io/ai-percentile/** (繁體中文 by default, English one click away)
+**Take it: https://kh95314.github.io/ai-one-percent/** (繁體中文 by default, English one click away)
 
 A 22-question self-assessment that estimates where you stand in the AI era: the 99% whose
 output still grows linearly, the 1% whose output compounds, or the 0.0001% at the frontier.

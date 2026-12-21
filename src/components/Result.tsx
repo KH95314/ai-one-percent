@@ -78,7 +78,7 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
   const onDownload = async () => {
     flash('png', UI.rendering[lang])
     const canvas = await renderCard(result, lang, window.location.host)
-    await downloadCanvas(canvas, `ai-percentile-top-${pct}.png`)
+    await downloadCanvas(canvas, `ai-one-percent-top-${pct}.png`)
     flash('png', UI.downloaded[lang])
   }
 

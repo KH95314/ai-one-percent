@@ -1,5 +1,5 @@
 {
-  "name": "ai-percentile",
+  "name": "ai-one-percent",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -27,9 +27,9 @@
   },
   "license": "MIT",
   "description": "A 22-question benchmark that estimates where you stand in the AI era.",
-  "homepage": "https://kh95314.github.io/ai-percentile/",
+  "homepage": "https://kh95314.github.io/ai-one-percent/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/KH95314/ai-percentile.git"
+    "url": "git+https://github.com/KH95314/ai-one-percent.git"
   }
 }

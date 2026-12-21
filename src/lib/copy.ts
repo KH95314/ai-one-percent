@@ -7,8 +7,8 @@ const NT = NQ + NK
 import type { BandId, FlagId, TierId } from './scoring'
 
 export const UI = {
-  title: { zh: 'AI 百分位基準測驗', en: 'AI Percentile Benchmark' },
-  headline: { zh: 'AI 百分位測驗：\n你是前百分之幾的人？', en: 'The AI percentile test.\nWhere do you rank?' },
+  title: { zh: 'AI 前 1% 測驗', en: 'The AI 1% Test' },
+  headline: { zh: 'AI 前 1% 測驗：\n你是前百分之幾的人？', en: 'The AI 1% Test.\nWhere do you rank?' },
   lede: {
     zh: `每天用 AI 聊天的人很多，產出因此翻倍再翻倍的人很少。這份測驗用 ${NQ} 個行為題問你上週實際做了什麼，再用 ${NK} 個有標準答案的知識題核對，量出你站在這條曲線的哪裡。`,
     en: `Plenty of people chat with AI every day. Very few have output that keeps doubling because of it. ${NQ} questions about what you actually did last week, then ${NK} knowledge questions with one right answer to check them, place you on that curve.`,

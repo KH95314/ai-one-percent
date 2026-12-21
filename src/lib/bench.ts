@@ -8,7 +8,7 @@
  */
 
 /** Where the source lives; linked from the page footer. */
-export const REPO_URL = 'https://github.com/KH95314/ai-percentile'
+export const REPO_URL = 'https://github.com/KH95314/ai-one-percent'
 
 export const BENCH = {
   /** YYYY.MM. Bump on every review that changes FRONTIER, an option, or the scoring. */
