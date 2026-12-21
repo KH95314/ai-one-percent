@@ -38,7 +38,7 @@ export const UI = {
   back: { zh: '上一題', en: 'Back' },
   next: { zh: '下一題', en: 'Next' },
   finish: { zh: '看結果', en: 'See my result' },
-  keys: { zh: '按 1–5 或 A–E 作答，Enter 下一題，← 上一題', en: 'Press 1–5 or A–E to answer, Enter for next, ← to go back' },
+  keys: { zh: '按 1–5 或 A–E 作答，↑↓ 在選項間移動，Enter 下一題，← 上一題', en: 'Press 1–5 or A–E to answer, ↑↓ to move between options, Enter for next, ← to go back' },
   progress: { zh: '作答進度', en: 'Progress' },
   knowledgeLabel: { zh: '知識題，有標準答案', en: 'Knowledge check, one right answer' },
   knowledgeShort: { zh: '知識', en: 'Knowledge' },
@@ -63,6 +63,7 @@ export const UI = {
   estimate: { zh: '估計落點', en: 'Estimated rank' },
   composite: { zh: '綜合分數', en: 'Composite score' },
   timeTitle: { zh: '時間位移（示意）', en: 'Time displacement (illustrative)' },
+  illustrative: { zh: '示意：', en: 'Illustrative: ' },
   timeBehind: {
     zh: '你的工作方式，大約是領先使用者在 {y} 年第 {q} 季的做法，相差 {m} 個月。',
     en: 'You work roughly the way leading users did in Q{q} {y}, {m} months back.',
@@ -151,6 +152,11 @@ export const UI = {
   designSystem: { zh: '設計系統', en: 'Design system' },
   source: { zh: '原始碼（MIT）', en: 'Source (MIT)' },
   backHome: { zh: '回首頁', en: 'Back to start' },
+  brokenLink: {
+    zh: '這個成績連結不完整或已損壞，可能在複製時被截斷了。請向分享的人要一次完整的連結，或自己作答。',
+    en: 'This result link is incomplete or damaged, perhaps cut off when it was copied. Ask the sender for the full link, or take the test yourself.',
+  },
+  dismiss: { zh: '知道了', en: 'Dismiss' },
   lang: { zh: 'English', en: '中文' },
   langLabel: { zh: 'Switch to English', en: '切換為繁體中文' },
 } satisfies Record<string, L | L[]>

@@ -3,7 +3,8 @@ import { DesignSystem } from './components/DesignSystem'
 import { Intro } from './components/Intro'
 import { Quiz } from './components/Quiz'
 import { Result } from './components/Result'
-import { BENCH, REPO_URL } from './lib/bench'
+import { Card } from './components/ui'
+import { BENCH, REPO_URL, SITE_URL } from './lib/bench'
 import { UI } from './lib/copy'
 import { ITEMS, type Lang, type Level } from './lib/questions'
 import { decodeAnswers, encodeAnswers, fromEarlier } from './lib/scoring'
@@ -15,7 +16,8 @@ type Answers = (Level | null)[]
 
 const EMPTY: Answers = ITEMS.map(() => null)
 const STORE = { answers: 'aip.answers', lang: 'aip.lang', version: 'aip.version', fresh: 'aip.fresh' }
-const VERSION_RE = /^\d{4}\.\d{2}$/
+/** An edition: year and month, and a revision when one month has more than one (2026.12.2). */
+const VERSION_RE = /^\d{4}\.(0[1-9]|1[0-2])(\.\d+)?$/
 
 const complete = (a: Answers): a is Level[] => a.every((v) => v !== null)
 const savedVersion = () => {
@@ -50,6 +52,23 @@ function initialLang(): Lang {
   return (navigator.language ?? '').toLowerCase().startsWith('zh') ? 'zh' : 'en'
 }
 
+/**
+ * The result link in the address, if any. A link that is present but cannot be read (cut short,
+ * mistyped, an edition that does not exist) is reported as broken, never quietly replaced by
+ * whatever this browser has saved.
+ */
+function readLink(): { answers: Answers | null; broken: boolean } {
+  const query = new URLSearchParams(window.location.search)
+  const r = query.get('r')
+  const v = query.get('v')
+  if (r === null) return { answers: null, broken: false }
+  const answers = decodeAnswers(r)
+  // Every link that carries an edition was made with the full question set; a shorter code is a cut-off link.
+  const cut = v !== null && r.length !== ITEMS.length
+  if (!answers || cut || (v !== null && !VERSION_RE.test(v))) return { answers: null, broken: true }
+  return { answers, broken: false }
+}
+
 function setQuery(r: string | null, version: string = BENCH.version) {
   const url = new URL(window.location.href)
   if (r) {
@@ -65,16 +84,17 @@ function setQuery(r: string | null, version: string = BENCH.version) {
 export default function App() {
   const [lang, setLang] = useState<Lang>(initialLang)
   const [answers, setAnswers] = useState<Answers>(loadAnswers)
+  const [broken, setBroken] = useState(() => readLink().broken)
   // A result link from someone else: shown as their report until the visitor starts their own.
   const [shared, setShared] = useState<Answers | null>(() => {
     const query = new URLSearchParams(window.location.search)
-    const fromUrl = decodeAnswers(query.get('r'))
+    const fromUrl = readLink().answers
     const own = loadAnswers()
     // The visitor's own report only when both the answers and the edition match what is saved.
     const mine = fromUrl && complete(own) && encodeAnswers(own) === encodeAnswers(fromUrl) && (query.get('v') ?? savedVersion()) === savedVersion()
     return fromUrl && !mine ? fromUrl : null
   })
-  const [phase, setPhase] = useState<Phase>(() => (shared || complete(answers) ? 'result' : 'intro'))
+  const [phase, setPhase] = useState<Phase>(() => (shared || (complete(answers) && !broken) ? 'result' : 'intro'))
   // The edition the shown answers were given under. Links before versioning carry none: treat them as current.
   const [answeredIn, setAnsweredIn] = useState<string>(() => {
     if (!shared) return savedVersion()
@@ -85,8 +105,15 @@ export default function App() {
   // True when the sheet in progress was started blank on the current edition, in this browser.
   const [fresh, setFresh] = useState(() => store.get(STORE.fresh) === BENCH.version)
 
+  // A broken link is taken out of the address once it has been reported.
+  useEffect(() => {
+    if (broken) setQuery(null)
+  }, [broken])
+
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en'
+    // The English page's own address is /en/, so search engines keep the two languages apart.
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', lang === 'en' ? `${SITE_URL}en/` : SITE_URL)
     document.title = `${UI.title[lang]}${lang === 'zh' ? '｜' : ' | '}${UI.tagline[lang]}`
   }, [lang])
 
@@ -95,6 +122,12 @@ export default function App() {
     const next: Lang = lang === 'zh' ? 'en' : 'zh'
     store.set(STORE.lang, next)
     setLang(next)
+    // The choice now lives in storage: a ?lang= left in the address would undo it on reload.
+    const url = new URL(window.location.href)
+    if (url.searchParams.has('lang')) {
+      url.searchParams.delete('lang')
+      window.history.replaceState(null, '', url)
+    }
   }
 
   useEffect(() => {
@@ -128,6 +161,7 @@ export default function App() {
     startFresh()
     setAnsweredIn(BENCH.version)
     setShared(null)
+    setBroken(false)
     setAnswers(EMPTY)
     setQuery(null)
     setPhase('quiz')
@@ -135,6 +169,7 @@ export default function App() {
 
   /** Leave someone else's report for the visitor's own sheet, keeping whatever they had saved. */
   const leaveShared = (to: Phase) => {
+    setBroken(false)
     setAnsweredIn(savedVersion())
     setShared(null)
     setQuery(null)
@@ -169,6 +204,16 @@ export default function App() {
         </div>
       </header>
 
+      {broken && !ds && phase === 'intro' && (
+        <div className="fixed inset-x-0 top-[64px] z-30 sm:top-[84px]" role="alert">
+          <Card className="wrap flex flex-wrap items-center justify-between gap-3 !rounded-xl px-5 py-3">
+            <p>{UI.brokenLink[lang]}</p>
+            <button type="button" onClick={() => setBroken(false)} className="btn btn-secondary">
+              {UI.dismiss[lang]}
+            </button>
+          </Card>
+        </div>
+      )}
       {ds && <DesignSystem lang={lang} onBack={() => setDs(false)} />}
       {!ds && phase === 'intro' && (
         <Intro lang={lang} hasProgress={answers.some((a) => a !== null) && !complete(answers)} hasResult={complete(answers)} onStart={openOwn} onDesignSystem={toggleDs} />

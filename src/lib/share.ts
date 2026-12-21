@@ -11,7 +11,7 @@ export function shareUrl(levels: readonly (number | null)[], lang: Lang, version
   const url = new URL(import.meta.env.DEV ? home : `${home}s/${computeResult(levels).tier}-${lang}/`)
   url.searchParams.set('r', encodeAnswers(levels))
   url.searchParams.set('v', version)
-  if (lang === 'en' && import.meta.env.DEV) url.searchParams.set('lang', 'en')
+  if (import.meta.env.DEV) url.searchParams.set('lang', lang)
   return url.toString()
 }
 

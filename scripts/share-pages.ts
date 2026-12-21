@@ -80,7 +80,8 @@ if (process.argv.includes('--images')) {
           description: UI.tagline[lang] + (lang === 'zh' ? ' 22 題，約 6 分鐘。' : ' 22 questions, about 6 minutes.'),
           image: `${SITE_URL}s/${tier}-${lang}.png`,
           url: `${SITE_URL}s/${tier}-${lang}/`,
-          to: lang === 'en' ? '../../?lang=en' : '../../',
+          // The language is always named: a Chinese report opens in Chinese even in an English browser.
+          to: `../../?lang=${lang}`,
         }),
       )
     }
@@ -93,7 +94,13 @@ if (process.argv.includes('--images')) {
       image: `${SITE_URL}og.png`,
       url: `${SITE_URL}en/`,
       to: '../?lang=en',
-    }).replace('    <meta name="robots" content="noindex" />\n', ''),
+    }).replace(
+      '    <meta name="robots" content="noindex" />\n',
+      `    <link rel="canonical" href="${SITE_URL}en/" />
+    <link rel="alternate" hreflang="zh-Hant" href="${SITE_URL}" />
+    <link rel="alternate" hreflang="en" href="${SITE_URL}en/" />
+    <link rel="alternate" hreflang="x-default" href="${SITE_URL}" />\n`,
+    ),
   )
   console.log(`share pages: ${TIER_LADDER.length * LANGS.length} tier pages and /en/ written to dist`)
 }

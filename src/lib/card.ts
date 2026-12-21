@@ -59,8 +59,10 @@ function bar(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, val
 export async function renderCard(result: Result, lang: Lang, host: string): Promise<HTMLCanvasElement> {
   const pct = formatPct(result.topPct)
   const tier = TIER[result.tier].name[lang]
-  const time = timeLine(lang, result.months, displacedQuarter(result.months))
-  await loadFonts(`${UI.title[lang]}${UI.reportTitle[lang]}${tier}${time}${UI.top[lang]}${pct}%${headlineOneLine(lang)}`)
+  // The card travels without the page around it, so it carries the page's two caveats itself.
+  const time = UI.illustrative[lang] + timeLine(lang, result.months, displacedQuarter(result.months))
+  const stamp = `${UI.estimate[lang]}  ${new Date().toLocaleDateString('sv-SE')}`
+  await loadFonts(`${stamp}${UI.title[lang]}${UI.reportTitle[lang]}${tier}${time}${UI.top[lang]}${pct}%${headlineOneLine(lang)}`)
 
   const canvas = document.createElement('canvas')
   canvas.width = W * 2
@@ -86,7 +88,7 @@ export async function renderCard(result: Result, lang: Lang, host: string): Prom
   ctx.textAlign = 'right'
   ctx.fillStyle = C.muted
   ctx.font = `400 17px ${MONO}`
-  ctx.fillText(new Date().toLocaleDateString('sv-SE'), R, 77)
+  ctx.fillText(stamp, R, 77)
   ctx.textAlign = 'left'
 
   // The score

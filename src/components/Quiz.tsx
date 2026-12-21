@@ -21,6 +21,7 @@ export function Quiz({ lang, answers, onAnswer, onDone }: Props) {
   const [index, setIndex] = useState(firstOpen === -1 ? ITEMS.length - 1 : firstOpen)
   const timer = useRef<number | undefined>(undefined)
   const heading = useRef<HTMLHeadingElement>(null)
+  const finishButton = useRef<HTMLButtonElement>(null)
   // A blank sheet opens on the rules: they decide how to answer, so they come before question 1.
   const [briefing, setBriefing] = useState(() => answers.every((a) => a === null))
   const total = ITEMS.length
@@ -43,6 +44,8 @@ export function Quiz({ lang, answers, onAnswer, onDone }: Props) {
       onAnswer(index, q.order[slot])
       window.clearTimeout(timer.current)
       if (!isLast) timer.current = window.setTimeout(() => setIndex((i) => Math.min(total - 1, i + 1)), ADVANCE_MS)
+      // On the last question the next step is finishing: Enter should do that, not re-pick the answer.
+      else window.setTimeout(() => finishButton.current?.focus())
     },
     [index, isLast, onAnswer, q, total],
   )
@@ -65,8 +68,10 @@ export function Quiz({ lang, answers, onAnswer, onDone }: Props) {
       if (e.metaKey || e.ctrlKey || e.altKey) return
       const k = e.key.toLowerCase()
       const el = document.activeElement
-      if (k === 'arrowdown' || k === 'arrowup') {
-        // Up and down walk the options, as in any radio group.
+      // Up and down walk the options, as in any radio group, but only from the question or an
+      // option: anywhere else they scroll the page as usual.
+      const inQuestion = el === heading.current || (el instanceof HTMLElement && el.getAttribute('role') === 'radio')
+      if ((k === 'arrowdown' || k === 'arrowup') && inQuestion) {
         const options = [...document.querySelectorAll<HTMLButtonElement>('[role="radio"]')]
         const at = options.indexOf(el as HTMLButtonElement)
         const to = at === -1 ? (k === 'arrowdown' ? 0 : options.length - 1) : (at + (k === 'arrowdown' ? 1 : -1) + options.length) % options.length
@@ -174,7 +179,7 @@ export function Quiz({ lang, answers, onAnswer, onDone }: Props) {
           </nav>
           <div className="border-line mt-7 border-t pt-6">
             <div className="flex flex-wrap items-center gap-1.5">
-              {['1–5', 'A–E', 'Enter', '←'].map((k) => (
+              {['1–5', 'A–E', '↑↓', 'Enter', '←'].map((k) => (
                 <kbd key={k} className="keycap">{k}</kbd>
               ))}
             </div>
@@ -206,7 +211,7 @@ export function Quiz({ lang, answers, onAnswer, onDone }: Props) {
           <button type="button" onClick={() => go(index - 1)} disabled={index === 0} className="btn btn-secondary disabled:invisible">
             {UI.back[lang]}
           </button>
-          <button type="button" onClick={forward} disabled={!answered || (isLast && !allDone)} className="btn btn-primary">
+          <button ref={finishButton} type="button" onClick={forward} disabled={!answered || (isLast && !allDone)} className="btn btn-primary">
             {isLast ? UI.finish[lang] : UI.next[lang]}
           </button>
         </footer>

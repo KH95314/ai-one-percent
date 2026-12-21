@@ -57,6 +57,9 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
   const spread = result.dims[result.strongest] > result.dims[result.weakest]
   const [notice, setNotice] = useState<{ key: string; msg: string } | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
+  // The card as a file, made ahead of time: a phone only opens the share sheet if share() is
+  // called straight from the tap, with no rendering awaited in between.
+  const [cardFile, setCardFile] = useState<File | null>(null)
   const cautions = [
     ...(answeredIn !== BENCH.version ? [fill(UI.otherEdition[lang], { v: answeredIn, cur: BENCH.version })] : []),
     ...(isStale() ? [fill(UI.stale[lang], { days: reviewAgeDays() })] : []),
@@ -70,7 +73,12 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
 
   useEffect(() => {
     let live = true
-    renderCard(result, lang, siteLabel()).then((c) => live && setPreview(c.toDataURL('image/png')))
+    setCardFile(null)
+    renderCard(result, lang, siteLabel()).then((c) => {
+      if (!live) return
+      setPreview(c.toDataURL('image/png'))
+      c.toBlob((blob) => live && blob && setCardFile(new File([blob], `ai-one-percent-top-${formatPct(result.topPct)}.png`, { type: 'image/png' })), 'image/png')
+    })
     return () => {
       live = false
     }
@@ -85,25 +93,23 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
     flash('png', UI.downloaded[lang])
   }
 
-  // Phones and some desktops can hand the card itself to any app: the image, the text and the link.
-  const cardFile = async () => {
-    const canvas = await renderCard(result, lang, siteLabel())
-    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'))
-    return blob && new File([blob], `ai-one-percent-top-${pct}.png`, { type: 'image/png' })
-  }
-  const canShareFiles = useMemo(() => {
-    try {
-      return !!navigator.canShare?.({ files: [new File([''], 'card.png', { type: 'image/png' })] })
-    } catch {
-      return false
-    }
-  }, [])
+  // Phones and some desktops hand the report to any app: the card image where the browser takes
+  // files, otherwise the text and the link.
+  const canShare = typeof navigator.share === 'function'
   const onShare = async () => {
+    const withCard = (() => {
+      try {
+        return !!cardFile && !!navigator.canShare?.({ files: [cardFile] })
+      } catch {
+        return false
+      }
+    })()
     try {
-      const file = await cardFile()
-      await navigator.share({ text, url, ...(file ? { files: [file] } : {}) })
-    } catch {
-      /* closed without sharing: nothing to report */
+      await navigator.share({ text, url, ...(withCard ? { files: [cardFile!] } : {}) })
+    } catch (e) {
+      // Closing the share sheet is not an error. Anything else falls back to the clipboard.
+      if ((e as Error)?.name === 'AbortError') return
+      onCopy('share', `${text}\n${url}`)
     }
   }
 
@@ -327,12 +333,12 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
           <div className="lg:col-span-5">
             <p className="text-lg leading-[1.7] whitespace-pre-line select-all">{text}</p>
             <div className="mt-7 flex flex-wrap gap-2.5" aria-live="polite">
-              {canShareFiles && (
+              {canShare && (
                 <button type="button" className="btn btn-primary max-sm:w-full" onClick={onShare}>
-                  {UI.shareNative[lang]}
+                  {label('share', UI.shareNative[lang])}
                 </button>
               )}
-              <button type="button" className={`btn max-sm:w-full ${canShareFiles ? 'btn-secondary' : 'btn-primary'}`} onClick={onDownload}>
+              <button type="button" className={`btn max-sm:w-full ${canShare ? 'btn-secondary' : 'btn-primary'}`} onClick={onDownload}>
                 {label('png', UI.downloadPng[lang])}
               </button>
               <button type="button" className="btn btn-secondary max-sm:w-full" onClick={() => onCopy('text', `${text}\n${url}`)}>
