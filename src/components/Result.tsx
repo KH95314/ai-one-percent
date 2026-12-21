@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { downloadCanvas, renderCard } from '../lib/card'
-import { BAND_NAME, DIM_NAME, DIM_VERDICT, FLAG, GATED_NOTE, GATED_ONE_NOTE, PLAN, TIER, UI, fill, timeLine, verdictIndex } from '../lib/copy'
+import { BAND_NAME, DIM_NAME, DIM_VERDICT, FLAG, GATED_NOTE, GATED_ONE_NOTE, PLAN, TIER, UI, aboutThem, fill, timeLine, verdictIndex } from '../lib/copy'
 import { DIMS, KNOWLEDGE, QUESTIONS, type Lang } from '../lib/questions'
 import { BENCH, MIN_SAMPLE, isStale, reviewAgeDays } from '../lib/bench'
 import { CALIBRATED, CALIBRATION, RANK, computeResult, displacedQuarter, formatPct } from '../lib/scoring'
@@ -23,7 +23,7 @@ interface Props {
 }
 
 /** Where someone sits in time: a track from four years behind to eighteen months ahead. */
-function TimeTrack({ months, lang }: { months: number; lang: Lang }) {
+function TimeTrack({ months, lang, shared }: { months: number; lang: Lang; shared: boolean }) {
   const min = -48
   const max = 18
   const at = (m: number) => `${((m - min) / (max - min)) * 100}%`
@@ -41,7 +41,7 @@ function TimeTrack({ months, lang }: { months: number; lang: Lang }) {
         {Math.abs(months) < 7 ? '' : UI.now[lang]}
       </span>
       <span className="text-accent absolute top-6 font-mono text-[0.8125rem]" style={youAlign}>
-        {UI.you[lang]}
+        {(shared ? UI.them : UI.you)[lang]}
       </span>
     </div>
   )
@@ -51,7 +51,9 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
   const result = useMemo(() => computeResult(levels), [levels])
   const pct = formatPct(result.topPct)
   const tier = TIER[result.tier]
-  const time = timeLine(lang, result.months, displacedQuarter(result.months))
+  // A shared report is read by someone who did not answer: it speaks about them, not to them.
+  const them = (text: string) => (shared ? aboutThem(lang, text) : text)
+  const time = them(timeLine(lang, result.months, displacedQuarter(result.months)))
   const url = shareUrl(levels, lang, answeredIn)
   const text = shareText(result, lang)
   const spread = result.dims[result.strongest] > result.dims[result.weakest]
@@ -177,16 +179,16 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
             </span>
             <span className="text-soft text-lg">{fill(UI.months[lang], { m: '' }).trim()}</span>
           </p>
-          <TimeTrack months={result.months} lang={lang} />
+          <TimeTrack months={result.months} lang={lang} shared={shared} />
           <p className="mt-3 text-lg leading-[1.6]">{time}</p>
         </Card>
       </section>
 
       {/* Curve */}
       <section className="wrap pt-24 lg:pt-32">
-        <h2 className="h2">{UI.curveTitle[lang]}</h2>
+        <h2 className="h2">{(shared ? UI.curveTitleShared : UI.curveTitle)[lang]}</h2>
         <Card className="mt-10 p-5 sm:p-8">
-          <LogChart lang={lang} topPct={result.topPct} />
+          <LogChart lang={lang} topPct={result.topPct} shared={shared} />
         </Card>
         <p className="text-muted mt-4">{UI.scaleCaption[lang]}</p>
       </section>
@@ -216,7 +218,7 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
                   <div className="mt-3">
                     <Bar value={score} accent={weak} />
                   </div>
-                  <p className="text-soft mt-3 leading-[1.6]">{DIM_VERDICT[d][verdictIndex(result.dims[d])][lang]}</p>
+                  <p className="text-soft mt-3 leading-[1.6]">{them(DIM_VERDICT[d][verdictIndex(result.dims[d])][lang])}</p>
                 </li>
               )
             })}

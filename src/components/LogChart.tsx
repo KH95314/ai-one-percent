@@ -23,7 +23,7 @@ function useWidth() {
   return [ref, width] as const
 }
 
-export function LogChart({ lang, topPct, height }: { lang: Lang; topPct?: number; height?: number }) {
+export function LogChart({ lang, topPct, height, shared = false }: { lang: Lang; topPct?: number; height?: number; shared?: boolean }) {
   const [ref, w] = useWidth()
   const id = useId()
   const small = w < 600
@@ -39,14 +39,17 @@ export function LogChart({ lang, topPct, height }: { lang: Lang; topPct?: number
     .join('')
   const area = `${line}L${x(1)},${base}L${x(0)},${base}Z`
   const pos = topPct === undefined ? null : logPosition(topPct)
-  const label = topPct === undefined ? '' : `${UI.you[lang]}${lang === 'zh' ? '：' : ': '}${UI.top[lang]} ${formatPct(topPct)}%`
-  const labelW = label.length * 9.5 + 24
+  const label = topPct === undefined ? '' : `${(shared ? UI.them : UI.you)[lang]}${lang === 'zh' ? '：' : ': '}${UI.top[lang]} ${formatPct(topPct)}%`
+  // Estimated at 14px: a CJK character is about a full em, Latin text about 0.6 of one.
+  const labelW = [...label].reduce((s, c) => s + (/[\u3000-\u9fff\uff00-\uffef]/.test(c) ? 14 : 8.5), 0) + 24
   const flip = pos !== null && x(pos) + labelW + 12 > w
+  // Flipped or not, the label stays inside the chart on a narrow phone.
+  const labelX = pos === null ? 0 : Math.max(0, Math.min(w - labelW, flip ? x(pos) - labelW - 10 : x(pos) + 10))
 
   return (
     <div ref={ref} className="w-full">
       {w > 0 && (
-        <svg width={w} height={h} role="img" aria-label={topPct === undefined ? UI.scaleCaption[lang] : `${UI.curveTitle[lang]}${lang === 'zh' ? '：' : ': '}${label}`} className="block">
+        <svg width={w} height={h} role="img" aria-label={topPct === undefined ? UI.scaleCaption[lang] : `${(shared ? UI.curveTitleShared : UI.curveTitle)[lang]}${lang === 'zh' ? '：' : ': '}${label}`} className="block">
           <defs>
             <linearGradient id={`${id}a`} x1="0" x2="0" y1="0" y2="1">
               <stop offset="0" stopColor="#fff" stopOpacity="0.14" />
@@ -98,7 +101,7 @@ export function LogChart({ lang, topPct, height }: { lang: Lang; topPct?: number
             <g>
               <line x1={x(pos)} x2={x(pos)} y1={pad.t} y2={base} stroke="var(--color-accent)" strokeWidth="1.5" />
               <circle cx={x(pos)} cy={y(pos)} r="6.5" fill="var(--color-accent)" stroke="var(--color-surface)" strokeWidth="3" />
-              <g transform={`translate(${flip ? x(pos) - labelW - 10 : x(pos) + 10}, ${pad.t + 12})`}>
+              <g transform={`translate(${labelX}, ${pad.t + 12})`}>
                 <rect width={labelW} height="30" rx="8" fill="var(--color-accent)" />
                 <text x={labelW / 2} y="20" fontSize="14" fontWeight="500" fill="var(--color-accent-ink)" textAnchor="middle">
                   {label}

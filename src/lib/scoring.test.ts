@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { buildAnchors, median } from './anchors'
 import { BENCH, FRONTIER, MIN_SAMPLE, MIN_TAIL, isStale, reviewAgeDays } from './bench'
 import calibration from './calibration.json'
-import { PLAN, TIER, UI } from './copy'
+import { DIM_VERDICT, PLAN, TIER, UI, aboutThem } from './copy'
 import { ITEMS, KNOWLEDGE, QUESTIONS, UNSURE, type L } from './questions'
 import {
   interpolate,
@@ -333,6 +333,17 @@ describe('knowledge check', () => {
 })
 
 describe('formatting and sharing', () => {
+  it('speaks about the person, not to the viewer, on a shared report', () => {
+    const texts = [...Object.values(DIM_VERDICT).flat(), UI.timeBehind, UI.timeNow, UI.timeAhead, UI.curveTitleShared, UI.them]
+    for (const t of texts) {
+      expect(aboutThem('zh', t.zh)).not.toMatch(/你/)
+      expect(aboutThem('en', t.en)).not.toMatch(/\b(you|your|yourself)\b/i)
+    }
+    expect(aboutThem('en', 'Your picture of AI froze the last time it let you down.')).toBe('Their picture of AI froze the last time it let them down.')
+    // "you" as a subject mid-sentence would come out as "them measured": keep it out of the copy.
+    for (const t of Object.values(DIM_VERDICT).flat()) expect(aboutThem('en', t.en)).not.toMatch(/\bthem (?!down\b)\w+/)
+  })
+
   it('formats percentiles without noise', () => {
     expect(formatPct(92)).toBe('92')
     expect(formatPct(34.4)).toBe('34')

@@ -75,9 +75,12 @@ export const UI = {
   },
   months: { zh: '{m} 個月', en: '{m} mo' },
   curveTitle: { zh: '你在曲線上的位置', en: 'Where you sit on the curve' },
+  curveTitleShared: { zh: '在曲線上的位置', en: 'Where this result sits on the curve' },
   curveY: { zh: '每單位工時的產出', en: 'Output per hour worked' },
   curveX: { zh: '人口百分位（對數刻度）', en: 'Population percentile (log scale)' },
   you: { zh: '你', en: 'You' },
+  /** The marker on a shared report, which the viewer did not answer. */
+  them: { zh: '此成績', en: 'This result' },
   dimsTitle: { zh: '五維分數', en: 'Scores by dimension' },
   weakest: { zh: '最弱', en: 'Weakest' },
   strongest: { zh: '最強', en: 'Strongest' },
@@ -263,7 +266,7 @@ export const DIM_VERDICT: Record<DimId, [L, L, L]> = {
   frontier: [
     { zh: '你對 AI 的印象，停在上一次失望的時候。', en: 'Your picture of AI froze the last time it let you down.' },
     { zh: '你知道發生了什麼，但多半是聽說的，不是親手驗證的。', en: 'You know what is happening, mostly second-hand rather than tested yourself.' },
-    { zh: '你的認知是自己量出來的，而且定期重量。', en: 'Your picture of AI is one you measured, and you re-measure it.' },
+    { zh: '你的認知是自己量出來的，而且定期重量。', en: 'You measured your picture of AI yourself, and re-measure it.' },
   ],
   workflow: [
     { zh: '一個視窗，一問一答。你的工時仍是唯一的產能。', en: 'One window, one question at a time. Your hours are still the only capacity.' },
@@ -438,7 +441,22 @@ export const verdictIndex = (score: number) => (score < 35 ? 0 : score < 70 ? 1 
 export function timeLine(lang: Lang, months: number, q: { year: number; quarter: number }): string {
   if (months === 0) return UI.timeNow[lang]
   const tpl = months < 0 ? UI.timeBehind[lang] : UI.timeAhead[lang]
-  return fill(tpl, { y: q.year, q: q.quarter, m: Math.abs(months) })
+  const line = fill(tpl, { y: q.year, q: q.quarter, m: Math.abs(months) })
+  return lang === 'en' && Math.abs(months) === 1 ? line.replace('1 months', '1 month') : line
+}
+
+/**
+ * Text written to the person who answered, turned to the third person for a shared report: the
+ * one reading it did not answer. Used on the dimension verdicts and the time line.
+ */
+export function aboutThem(lang: Lang, text: string): string {
+  if (lang === 'zh') return text.replace(/你/g, '對方')
+  return text
+    .replace(/\byourself\b/g, 'themselves')
+    .replace(/\bYour\b/g, 'Their')
+    .replace(/\byour\b/g, 'their')
+    .replace(/\bYou\b/g, 'They')
+    .replace(/\byou\b/g, 'them')
 }
 
 /** The headline on one line, for the tab title and the share card. */
