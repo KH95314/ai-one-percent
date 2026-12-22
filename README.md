@@ -117,12 +117,13 @@ npm run build    # type-check, production build and per-tier share pages
 npm run calibrate -- --dry-run --file answers.json   # report on real answers (see FRONTIER.md)
 ```
 
-To regenerate all 14 bilingual link previews in `public/s/`, run
+To regenerate the link previews (14 per tier and language in `public/s/`, plus `public/og.png` and
+`public/og-en.png` for the home pages), run
 `node --import tsx scripts/share-pages.ts --images` with Chrome installed and Google Fonts accessible.
 The generator waits for the web fonts and stops before replacing any images if loading fails. Set `CHROME_BIN`
 if Chrome is outside the default macOS location or unavailable as `google-chrome` on PATH.
 Each 1200 × 630 preview highlights a tier and shows its range. Exact estimates appear
-only on personal cards and reports. The default `public/og.png` is separate.
+only on personal cards and reports.
 
 Pushing to `main` runs the tests and publishes the site to GitHub Pages
 (`.github/workflows/pages.yml`). To host your own copy, fork the repository and set

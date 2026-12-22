@@ -22,7 +22,8 @@ export function tierRange(tier: TierId) {
   return within === 100 ? `> ${formatPct(TIER_LADDER[i - 1].within)}%` : `≤ ${formatPct(within)}%`
 }
 
-export function pyramidLayout(width: number, height: number, current: TierId) {
+/** `current` is null on the home page's preview, where nobody has a place yet. */
+export function pyramidLayout(width: number, height: number, current: TierId | null) {
   const compact = width < 560
   const summitHeight = 116
   const step = (height - summitHeight) / (TIER_LADDER.length - 1)

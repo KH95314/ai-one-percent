@@ -53,16 +53,16 @@ export function renderCard(result: Result, lang: Lang, host: string) {
   return drawCard(result.tier, lang, host, result.topPct)
 }
 
-// Link previews disclose only the tier. Personal downloads include the exact estimate.
-export async function drawCard(tier: TierId, lang: Lang, host: string, pct?: number) {
+// Link previews disclose only the tier, and the home page's (tier null) asks the question instead.
+// Personal downloads include the exact estimate.
+export async function drawCard(tier: TierId | null, lang: Lang, host: string, pct?: number) {
   const preview = pct === undefined
   const scale = preview ? 1 : 2
-  const name = TIER[tier].name[lang]
   const stamp = preview ? '' : `${UI.estimate[lang]}  ${new Date().toLocaleDateString('sv-SE')}`
-  const hook = preview ? UI.rankHook[lang] : headlineOneLine(lang)
+  const hook = !tier ? UI.startMeta[lang] : preview ? UI.rankHook[lang] : headlineOneLine(lang)
   const names = TIER_LADDER.map(({ tier }) => TIER[tier].name[lang]).join('')
   const comparison = preview ? '' : comparisonLine(pct, lang)
-  await loadFonts(comparison + host + stamp + hook + names + UI.title[lang] + UI.rank[lang] + UI.top[lang] + UI.you[lang] + UI.them[lang] + '≤>0123456789%', preview)
+  await loadFonts(comparison + host + stamp + hook + names + UI.title[lang] + UI.rank[lang] + UI.top[lang] + UI.you[lang] + UI.them[lang] + UI.previewHeadline[lang] + '≤>0123456789%', preview)
 
   const canvas = document.createElement('canvas')
   canvas.width = W * scale
@@ -88,10 +88,30 @@ export async function drawCard(tier: TierId, lang: Lang, host: string, pct?: num
   ctx.fillText(host, W - left, 599, 400)
   ctx.textAlign = 'left'
 
+  if (tier) drawResult(ctx, tier, lang, left, column, pct)
+  else {
+    ctx.fillStyle = C.ink
+    ctx.font = `500 ${lang === 'zh' ? 56 : 62}px ${SANS}`
+    UI.previewHeadline[lang].split('\n').forEach((line, i) => ctx.fillText(line, left, 232 + i * 76, column))
+  }
+  ctx.fillStyle = C.soft
+  if (comparison) {
+    ctx.font = `400 23px ${SANS}`
+    ctx.fillText(comparison, left, 486, column)
+  }
+  ctx.font = `500 ${preview && tier ? 30 : 23}px ${SANS}`
+  ctx.fillText(hook, left, 599, 690)
+  ctx.translate(450, 78)
+  paintPyramid(ctx, pyramidLayout(710, 486, tier), lang, preview)
+  return canvas
+}
+
+/** Rank, percentile and tier name. */
+function drawResult(ctx: CanvasRenderingContext2D, tier: TierId, lang: Lang, left: number, column: number, pct?: number) {
   pill(ctx, left, 146, `${UI.rank[lang]} ${RANK[tier]}`, C.accent, C.accent)
   ctx.fillStyle = C.ink
   const value = pct ?? TIER_LADDER.find((row) => row.tier === tier)!.within
-  const score = preview && value === 100 ? tierRange(tier) : `${UI.top[lang]} ${formatPct(value)}%`
+  const score = pct === undefined && value === 100 ? tierRange(tier) : `${UI.top[lang]} ${formatPct(value)}%`
   let size = 112
   do {
     ctx.font = `500 ${size--}px ${SANS}`
@@ -99,17 +119,7 @@ export async function drawCard(tier: TierId, lang: Lang, host: string, pct?: num
   ctx.fillText(score, left, 300, column)
 
   ctx.font = `500 40px ${SANS}`
-  wrap(ctx, name, column).forEach((line, i) => ctx.fillText(line, left, 374 + i * 49, column))
-  ctx.fillStyle = C.soft
-  if (comparison) {
-    ctx.font = `400 23px ${SANS}`
-    ctx.fillText(comparison, left, 486, column)
-  }
-  ctx.font = `500 ${preview ? 30 : 23}px ${SANS}`
-  ctx.fillText(hook, left, 599, 690)
-  ctx.translate(450, 78)
-  paintPyramid(ctx, pyramidLayout(710, 486, tier), lang, preview)
-  return canvas
+  wrap(ctx, TIER[tier].name[lang], column).forEach((line, i) => ctx.fillText(line, left, 374 + i * 49, column))
 }
 
 export function downloadCanvas(canvas: HTMLCanvasElement, filename: string): Promise<void> {

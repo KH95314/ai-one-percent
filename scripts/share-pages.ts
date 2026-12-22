@@ -8,7 +8,7 @@
  * A shared result links to its tier's page (see shareUrl); the page hands the query string on.
  *
  *   tsx scripts/share-pages.ts            write the pages (part of npm run build)
- *   tsx scripts/share-pages.ts --images   render all tier PNGs with headless Chrome
+ *   tsx scripts/share-pages.ts --images   render every preview PNG with headless Chrome
  */
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
@@ -54,7 +54,12 @@ function page(o: { lang: Lang; title: string; description: string; image: string
 }
 
 if (process.argv.includes('--images')) {
-  const jobs = TIER_LADDER.flatMap(({ tier }) => LANGS.map((lang) => [tier, lang]))
+  // [tier, language, file]; a null tier is the home page's own preview.
+  const jobs = [
+    ...TIER_LADDER.flatMap(({ tier }) => LANGS.map((lang) => [tier, lang, `s/${tier}-${lang}.png`])),
+    [null, 'zh', 'og.png'],
+    [null, 'en', 'og-en.png'],
+  ]
   const [bundle] = await build({
     configFile: false,
     build: { write: false, lib: { entry: 'src/lib/card.ts', name: 'Card', formats: ['iife'] } },
@@ -92,7 +97,7 @@ if (process.argv.includes('--images')) {
     if (images.length !== jobs.length || images.some((img) => img.readUInt32BE(16) !== 1200 || img.readUInt32BE(20) !== 630))
       throw new Error(`Expected ${jobs.length} 1200×630 previews, received ${images.length}`)
     mkdirSync('public/s', { recursive: true })
-    images.forEach((img, i) => writeFileSync(`public/s/${jobs[i].join('-')}.png`, img))
+    images.forEach((img, i) => writeFileSync(`public/${jobs[i][2]}`, img))
   } finally {
     rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
   }
@@ -124,7 +129,7 @@ if (process.argv.includes('--images')) {
       lang: 'en',
       title: `${UI.title.en} | ${UI.tagline.en}`,
       description: '22 questions that estimate where you rank in the AI era: the 99%, the 1% or the 0.0001%. About 6 minutes, no sign-up.',
-      image: `${SITE_URL}og.png`,
+      image: `${SITE_URL}og-en.png`,
       url: `${SITE_URL}en/`,
       to: '../?lang=en',
     }).replace(

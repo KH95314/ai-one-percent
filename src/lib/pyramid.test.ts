@@ -27,6 +27,10 @@ describe.each([[710, 486], [320, 490], [272, 490]])('pyramid at %i × %i', (widt
   })
 })
 
+it('marks nobody on the home page preview', () => {
+  expect(pyramidLayout(710, 486, null).some((row) => row.active || row.figures.some((f) => f.hero))).toBe(false)
+})
+
 it('rounds comparison denominators to two significant digits and omits the lower half', () => {
   expect(comparisonLine(50, 'en')).toBe('About 1 in 2 people get here')
   expect(comparisonLine(17, 'en')).toBe('About 1 in 5.9 people get here')

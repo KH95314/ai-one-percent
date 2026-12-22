@@ -9,6 +9,8 @@ import type { BandId, FlagId, TierId } from './scoring'
 export const UI = {
   title: { zh: 'AI 前 1% 測驗', en: 'The AI 1% Test' },
   headline: { zh: 'AI 前 1% 測驗：\n你是前百分之幾的人？', en: 'The AI 1% Test.\nWhere do you rank?' },
+  /** The home page's link preview, broken to fit its narrow column. */
+  previewHeadline: { zh: '你在 AI 時代\n是前百分之幾？', en: 'Where do you\nrank in the\nAI era?' },
   tagline: { zh: '你在 AI 時代是前百分之幾？', en: 'Where do you rank in the AI era?' },
   lede: {
     zh: `每天用 AI 聊天的人很多，產出因此翻倍再翻倍的人很少。這份測驗用 ${NQ} 個行為題問你過去 30 天實際做了什麼，再用 ${NK} 個有標準答案的知識題核對，量出你站在這條曲線的哪裡。`,
