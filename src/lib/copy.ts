@@ -93,7 +93,11 @@ export const UI = {
   planTie: { zh: '五個維度分數相同，先從這裡開始：{d}', en: 'All five dimensions score the same, so start here: {d}' },
   week: { zh: '第 {n} 週', en: 'Week {n}' },
   shareTitle: { zh: '分享成績單', en: 'Share your report' },
-  copyText: { zh: '複製分享文案', en: 'Copy share text' },
+  shareNote: {
+    zh: '連結的網址（這一頁的網址也是）帶有你每一題的答案，拿到的人可以還原出來。不想公開答案，就只分享圖片。',
+    en: 'The link’s address, like this page’s, holds your answer to every question, so anyone who has it can read them. The image carries no answers.',
+  },
+  copyText: { zh: '複製文案和結果連結', en: 'Copy text and result link' },
   copyLink: { zh: '複製連結', en: 'Copy link' },
   downloadPng: { zh: '下載 PNG 成績卡', en: 'Download PNG card' },
   shareX: { zh: '分享到 X', en: 'Share on X' },
