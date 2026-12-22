@@ -9,7 +9,7 @@ and get an estimate of your percentile, your tier, and a 30-day plan for your we
 [中文說明](#中文說明) · [How it works](#how-it-works) · [Privacy](#privacy) ·
 [Limits](#before-you-trust-the-number) · [For developers](#for-developers)
 
-![The result page: a percentile, a tier and five dimension scores](docs/result.png)
+![The share card: Top 0.67%, Exponential operator, marked in pink in a pyramid of people with seven tiers and one gold figure at the top](docs/result.png)
 
 ## What you get
 
