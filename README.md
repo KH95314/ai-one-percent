@@ -20,8 +20,8 @@ and get an estimate of your percentile, your tier, and a 30-day plan for your we
 - **A 30-day plan** for that weakest dimension, pitched at your current level.
 - **A shareable link and image card.** The page behind a shared link shows your score, tier and
   dimensions. The link's address holds your answers, one digit per question, so anyone who has
-  the link can read them. The image card shows your score, tier and dimension scores, and no
-  answers.
+  the link can read them. The image card shows your estimated percentile and marks your place in
+  a seven-tier crowd pyramid (crowd sizes are illustrative), and carries no answers.
 
 ## How it works
 
@@ -112,10 +112,17 @@ Needs Node 22 or later.
 ```bash
 npm install
 npm run dev      # local dev server
-npm test         # scoring model and question bank tests
+npm test         # scoring, questions, telemetry and pyramid layout
 npm run build    # type-check, production build and per-tier share pages
 npm run calibrate -- --dry-run --file answers.json   # report on real answers (see FRONTIER.md)
 ```
+
+To regenerate all 14 bilingual link previews in `public/s/`, run
+`node --import tsx scripts/share-pages.ts --images` with Chrome installed and Google Fonts accessible.
+The generator waits for the web fonts and stops before replacing any images if loading fails. Set `CHROME_BIN`
+if Chrome is outside the default macOS location or unavailable as `google-chrome` on PATH.
+Each 1200 × 630 preview highlights a tier and shows its range. Exact estimates appear
+only on personal cards and reports. The default `public/og.png` is separate.
 
 Pushing to `main` runs the tests and publishes the site to GitHub Pages
 (`.github/workflows/pages.yml`). To host your own copy, fork the repository and set
@@ -151,7 +158,9 @@ pass review. To suggest a question without writing code, open an issue with the
 | `src/lib/questions.ts` | 17 behaviour questions (3 or 4 per dimension, 5 answers graded level 0 to 4) and the 5-question knowledge check (`KNOWLEDGE`: answer key and explanations) |
 | `src/lib/scoring.ts` | Dimension scores, composite, percentile and time-displacement mapping, contradiction checks, URL encoding |
 | `src/lib/copy.ts` | All bilingual text: interface, tier diagnoses, 30-day plans |
-| `src/lib/card.ts` | The 1200 x 630 PNG score card, drawn on a canvas |
+| `src/lib/card.ts` | Personal 1200 × 630 score cards at 2× and tier previews at 1× |
+| `src/lib/pyramid.ts` | Deterministic crowd layout and canvas painter shared by cards, previews and reports |
+| `src/components/Pyramid.tsx` | Responsive report pyramid, accessible description and motion preferences |
 | `src/lib/share.ts` | Share links and share text |
 | `src/components/` | Intro, quiz, result, log-scale chart, radar chart, design-system primitives |
 | `src/components/Consent.tsx` | The data notice and opt-out switch, shown before anything is sent |
@@ -160,7 +169,8 @@ pass review. To suggest a question without writing code, open an issue with the
 | `src/lib/anchors.ts` | Builds percentile anchors from real composites (used by the calibration script) |
 | `src/lib/calibration.json` | Percentile anchors measured on real answers, written by `scripts/calibrate.ts` (empty until calibrated) |
 | `scripts/calibrate.ts` | Calibration and item-quality report |
-| `scripts/share-pages.ts` | Writes one small page per tier and language into the build, so a shared link previews with that tier's image (`public/s/`), plus the English entry page `/en/` |
+| `scripts/share-image.html` | Headless Chrome template for the tier images |
+| `scripts/share-pages.ts` | Generates preview PNGs with `--images`. Writes one small page per tier and language into the build, so a shared link previews with that tier's image (`public/s/`), plus the English entry page `/en/` |
 | `supabase/migrations/` | The insert-only `responses` table |
 | `src/index.css` | Design tokens (color, type) and the panel, button, option and motion styles |
 

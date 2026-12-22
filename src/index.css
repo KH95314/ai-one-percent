@@ -13,6 +13,9 @@
   --color-muted: #9a8f97;
   --color-line: rgb(255 255 255 / 0.13);
   --color-accent: #ff488b;
+  --color-gold-light: #fff1af;
+  --color-gold: #f4c55d;
+  --color-gold-dark: #be812e;
   --color-accent-ink: #0d060b;
   --font-sans: "Instrument Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   --font-mono: "DM Mono", "Noto Sans TC", ui-monospace, Menlo, monospace;

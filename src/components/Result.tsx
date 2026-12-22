@@ -4,14 +4,15 @@ import { BAND_NAME, DIM_NAME, DIM_VERDICT, FLAG, GATED_NOTE, GATED_ONE_NOTE, PLA
 import { DIMS, KNOWLEDGE, QUESTIONS, type Lang } from '../lib/questions'
 import { BENCH, MIN_SAMPLE, isStale, reviewAgeDays } from '../lib/bench'
 import { CALIBRATED, CALIBRATION, RANK, computeResult, displacedQuarter, formatPct } from '../lib/scoring'
-import { Consent } from './Consent'
 import { copy, homeUrl, shareText, shareUrl } from '../lib/share'
+import { Consent } from './Consent'
+import { LogChart } from './LogChart'
+import { Pyramid } from './Pyramid'
+import { Radar } from './Radar'
+import { Bar, Card, Pill } from './ui'
 
 /** Where the test lives, as printed on the card: host and path, no trailing slash. */
 const siteLabel = () => (window.location.host + window.location.pathname).replace(/\/(index\.html)?$/, '')
-import { LogChart } from './LogChart'
-import { Radar } from './Radar'
-import { Bar, Card, Pill } from './ui'
 
 interface Props {
   lang: Lang
@@ -76,6 +77,7 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
   useEffect(() => {
     let live = true
     setCardFile(null)
+    if (shared) return
     renderCard(result, lang, siteLabel()).then((c) => {
       if (!live) return
       setPreview(c.toDataURL('image/png'))
@@ -84,7 +86,7 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
     return () => {
       live = false
     }
-  }, [result, lang])
+  }, [result, lang, shared])
 
   const onCopy = async (key: string, value: string) => flash(key, (await copy(value)) ? UI.copied[lang] : UI.copyFailed[lang])
 
@@ -274,6 +276,7 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
 
       {shared && (
         <section className="wrap pt-24 lg:pt-32">
+          <Pyramid topPct={result.topPct} tier={result.tier} lang={lang} shared />
           <Card className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6 p-8 sm:p-12">
             <h2 className="h2">{UI.sharedCta[lang]}</h2>
             <button type="button" onClick={onRetake} className="btn btn-primary btn-lg max-sm:w-full">
@@ -329,6 +332,7 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
       {/* Share */}
       <section className="wrap pt-24 lg:pt-32">
         <h2 className="h2">{UI.shareTitle[lang]}</h2>
+        <Pyramid topPct={result.topPct} tier={result.tier} lang={lang} shared={false} />
         <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="border-line bg-surface aspect-[1200/630] w-full overflow-hidden rounded-[20px] border lg:col-span-7">
             {preview && <img src={preview} alt={lang === 'zh' ? `${UI.reportTitle[lang]}：${UI.top[lang]} ${pct}%，${tier.name[lang]}` : `${UI.reportTitle[lang]}: ${UI.top[lang]} ${pct}%, ${tier.name[lang]}`} className="h-full w-full" />}

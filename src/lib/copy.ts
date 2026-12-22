@@ -80,6 +80,9 @@ export const UI = {
   curveTitleShared: { zh: '在曲線上的位置', en: 'Where this result sits on the curve' },
   curveY: { zh: '每單位工時的產出', en: 'Output per hour worked' },
   curveX: { zh: '人口百分位（對數刻度）', en: 'Population percentile (log scale)' },
+  comparison: { zh: '約每 {n} 人只有 1 人到這裡', en: 'About 1 in {n} people get here' },
+  pyramidNote: { zh: '各層人數僅供示意，未按實際比例繪製。', en: 'Crowd sizes are illustrative and not to scale.' },
+  rankHook: { zh: '換作你，會在哪一層？', en: 'Where would you rank?' },
   you: { zh: '你', en: 'You' },
   /** The marker on a shared report, which the viewer did not answer. */
   them: { zh: '此成績', en: 'This result' },
@@ -467,3 +470,9 @@ export function aboutThem(lang: Lang, text: string): string {
 
 /** The headline on one line, for the tab title and the share card. */
 export const headlineOneLine = (lang: Lang) => UI.headline[lang].replace('\n', lang === 'zh' ? '' : ' ')
+
+export function comparisonLine(topPct: number, lang: Lang) {
+  if (topPct > 50) return ''
+  const n = (100 / topPct).toLocaleString('en-US', { maximumSignificantDigits: 2 })
+  return fill(UI.comparison[lang], { n })
+}

@@ -8,14 +8,18 @@
  * A shared result links to its tier's page (see shareUrl); the page hands the query string on.
  *
  *   tsx scripts/share-pages.ts            write the pages (part of npm run build)
- *   tsx scripts/share-pages.ts --images   print the image URL for each tier, to screenshot
+ *   tsx scripts/share-pages.ts --images   render all tier PNGs with headless Chrome
  */
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { spawn } from 'node:child_process'
+import { tmpdir } from 'node:os'
+import { pathToFileURL } from 'node:url'
+import { build } from 'vite'
 import { join } from 'node:path'
 import { SITE_URL } from '../src/lib/bench'
 import { TIER, UI } from '../src/lib/copy'
 import type { Lang } from '../src/lib/questions'
-import { RANK, TIER_LADDER, formatPct, logPosition } from '../src/lib/scoring'
+import { TIER_LADDER, formatPct } from '../src/lib/scoring'
 
 const LANGS: Lang[] = ['zh', 'en']
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
@@ -50,19 +54,48 @@ function page(o: { lang: Lang; title: string; description: string; image: string
 }
 
 if (process.argv.includes('--images')) {
-  for (const { tier, within } of TIER_LADDER)
-    for (const lang of LANGS) {
-      const q = new URLSearchParams({
-        lang,
-        brand: UI.title[lang],
-        rank: `${UI.rank[lang]} ${RANK[tier]}`,
-        range: range(within, lang),
-        name: TIER[tier].name[lang],
-        ask: UI.tagline[lang],
-        t: String(0.08 + 0.84 * logPosition(Math.min(within, 60))),
+  const jobs = TIER_LADDER.flatMap(({ tier }) => LANGS.map((lang) => [tier, lang]))
+  const [bundle] = await build({
+    configFile: false,
+    build: { write: false, lib: { entry: 'src/lib/card.ts', name: 'Card', formats: ['iife'] } },
+  })
+  const html = readFileSync(join(import.meta.dirname, 'share-image.html'), 'utf8')
+    .replace('/* jobs */', JSON.stringify(jobs))
+    .replace('/* host */', SITE_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''))
+    .replace('/* bundle */', () => bundle.output[0].code)
+  const dir = mkdtempSync(join(tmpdir(), 'tier-images-'))
+  try {
+    const file = join(dir, 'index.html')
+    writeFileSync(file, html)
+    const chrome = process.env.CHROME_BIN || (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : 'google-chrome')
+    // Chrome can stay open after printing the page, so stop it at the closing tag.
+    const dom = await new Promise<string>((resolve, reject) => {
+      const child = spawn(chrome, [
+        '--headless', '--disable-gpu', '--dump-dom', '--virtual-time-budget=60000', `--user-data-dir=${dir}/profile`,
+        ...(process.env.CHROME_SINGLE_PROCESS ? ['--single-process', '--no-zygote'] : []),
+        pathToFileURL(file).href,
+      ], { stdio: ['ignore', 'pipe', 'ignore'] })
+      let out = ''
+      const timer = setTimeout(() => child.kill(), 90000)
+      child.stdout.setEncoding('utf8').on('data', (chunk: string) => {
+        out += chunk
+        if (out.trimEnd().endsWith('</html>')) child.kill()
       })
-      console.log(`${tier}-${lang}\t?${q}`)
-    }
+      child.on('error', reject)
+      child.on('close', () => {
+        clearTimeout(timer)
+        resolve(out)
+      })
+    })
+    if (dom.includes('<pre id="failure">')) throw new Error('Preview rendering failed. Check Google Fonts access and Chrome logs.')
+    const images = Array.from(dom.matchAll(/<img hidden="" src="data:image\/png;base64,([^"]+)"/g), ([, data]) => Buffer.from(data, 'base64'))
+    if (images.length !== jobs.length || images.some((img) => img.readUInt32BE(16) !== 1200 || img.readUInt32BE(20) !== 630))
+      throw new Error(`Expected ${jobs.length} 1200×630 previews, received ${images.length}`)
+    mkdirSync('public/s', { recursive: true })
+    images.forEach((img, i) => writeFileSync(`public/s/${jobs[i].join('-')}.png`, img))
+  } finally {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+  }
 } else {
   const dist = join(import.meta.dirname, '..', 'dist')
   const write = (dir: string, html: string) => {
