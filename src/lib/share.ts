@@ -15,6 +15,12 @@ export function shareUrl(levels: readonly (number | null)[], lang: Lang, version
   return url.toString()
 }
 
+/** The test's own address, with no answers in it: what goes out next to the card image. */
+export function homeUrl(lang: Lang): string {
+  const home = window.location.origin + window.location.pathname.replace(/index\.html$/, '')
+  return import.meta.env.DEV || lang === 'zh' ? home : `${home}en/`
+}
+
 export function shareText(result: Result, lang: Lang): string {
   const pct = formatPct(result.topPct)
   const tier = TIER[result.tier].name[lang]

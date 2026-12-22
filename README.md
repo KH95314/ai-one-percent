@@ -18,8 +18,10 @@ and get an estimate of your percentile, your tier, and a 30-day plan for your we
 - **A tier**, from Spectator to Frontier (table below).
 - **Five dimension scores**, with your weakest one marked.
 - **A 30-day plan** for that weakest dimension, pitched at your current level.
-- **A shareable link and image card.** Others who open it see your score, tier and dimensions,
-  not your individual answers.
+- **A shareable link and image card.** The page behind a shared link shows your score, tier and
+  dimensions. The link's address holds your answers, one digit per question, so anyone who has
+  the link can read them. The image card shows your score, tier and dimension scores, and no
+  answers.
 
 ## How it works
 

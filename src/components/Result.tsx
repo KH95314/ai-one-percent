@@ -5,7 +5,7 @@ import { DIMS, KNOWLEDGE, QUESTIONS, type Lang } from '../lib/questions'
 import { BENCH, MIN_SAMPLE, isStale, reviewAgeDays } from '../lib/bench'
 import { CALIBRATED, CALIBRATION, RANK, computeResult, displacedQuarter, formatPct } from '../lib/scoring'
 import { Consent } from './Consent'
-import { copy, shareText, shareUrl } from '../lib/share'
+import { copy, homeUrl, shareText, shareUrl } from '../lib/share'
 
 /** Where the test lives, as printed on the card: host and path, no trailing slash. */
 const siteLabel = () => (window.location.host + window.location.pathname).replace(/\/(index\.html)?$/, '')
@@ -96,7 +96,8 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
   }
 
   // Phones and some desktops hand the report to any app: the card image where the browser takes
-  // files, otherwise the text and the link.
+  // files, otherwise the text. Either way the address sent is the test's own, never the result
+  // link: this button is the way to share without the answers.
   const canShare = typeof navigator.share === 'function'
   const onShare = async () => {
     const withCard = (() => {
@@ -107,11 +108,11 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
       }
     })()
     try {
-      await navigator.share({ text, url, ...(withCard ? { files: [cardFile!] } : {}) })
+      await navigator.share({ text, url: homeUrl(lang), ...(withCard ? { files: [cardFile!] } : {}) })
     } catch (e) {
       // Closing the share sheet is not an error. Anything else falls back to the clipboard.
       if ((e as Error)?.name === 'AbortError') return
-      onCopy('share', `${text}\n${url}`)
+      onCopy('share', `${text}\n${homeUrl(lang)}`)
     }
   }
 
@@ -334,6 +335,7 @@ export function Result({ lang, levels, shared, answeredIn, onRetake }: Props) {
           </div>
           <div className="lg:col-span-5">
             <p className="text-lg leading-[1.7] whitespace-pre-line select-all">{text}</p>
+            <p className="text-soft mt-4 leading-[1.7]">{UI.shareNote[lang]}</p>
             <div className="mt-7 flex flex-wrap gap-2.5" aria-live="polite">
               {canShare && (
                 <button type="button" className="btn btn-primary max-sm:w-full" onClick={onShare}>
